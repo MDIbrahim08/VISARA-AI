@@ -1,0 +1,32 @@
+# Secrets & Encrypted Keys (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+!.env.enc
+.env.key
+*.key
+*.pem
+*.secret
+
+# Local Databases, Caches & Checkpoints
+visara_db/
+temp_pages/
+checkpoints/
+*.db
+*.sqlite3
+*.sqlite
+
+# Python Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

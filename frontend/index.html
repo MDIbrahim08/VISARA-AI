@@ -1,0 +1,3825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visara · Multimodal Visual Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #080a0f;
+      color: #f7f3ee;
+      font-family: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+      overflow-x: clip;
+    }
+
+    /* ============================================================
+       SECTION 1: HELIX RIBBON HERO (21st.dev)
+       ============================================================ */
+    .hrh-root { position: relative; width: 100%; isolation: isolate; }
+    .hrh-root img { max-width: none; display: block; }
+    .hrh-stage {
+      position: sticky;
+      top: 0;
+      overflow: hidden;
+      color: var(--hrh-fg);
+      background: var(--hrh-bg);
+      --hrh-g: clamp(16px, 2.2vw, 32px);
+      font-family: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+    }
+    .hrh-view { position: absolute; inset: 0; perspective-origin: 50% 50%; }
+    .hrh-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+    .hrh-screw, .hrh-group { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+    .hrh-slice {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      background-repeat: no-repeat;
+      backface-visibility: hidden;
+    }
+    .hrh-line {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+      font-family: Anton, Impact, 'Arial Narrow', sans-serif;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.005em;
+      text-transform: uppercase;
+    }
+    .hrh-ch { display: inline-block; }
+    .hrh-port { position: absolute; left: 0; top: 0; overflow: hidden; background: #0d1117; border: 1px solid rgba(247,243,238,0.28); }
+    .hrh-root:not([data-ready="true"]) .hrh-view,
+    .hrh-root:not([data-ready="true"]) .hrh-count,
+    .hrh-root:not([data-ready="true"]) .hrh-fade { visibility: hidden; }
+    .hrh-root[data-ready="true"] .hrh-ch { animation: hrh-rise 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+    .hrh-root[data-ready="true"] .hrh-port { animation: hrh-port 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) 0.32s both; }
+    .hrh-port img { width: 100%; height: 100%; object-fit: cover; }
+    .hrh-root[data-ready="true"] .hrh-fade { animation: hrh-fade 0.7s ease-out 0.55s both; }
+
+    .hrh-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--hrh-g) * 0.7) var(--hrh-g);
+      background: var(--hrh-bg);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .hrh-nav a { color: inherit; text-decoration: none; transition: all 0.2s; }
+    .hrh-nav a:hover { opacity: 0.82; }
+
+    /* Glassmorphism CTA Pill */
+    .hrh-cta-pill {
+      background: rgba(247, 243, 238, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(247, 243, 238, 0.42);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #f7f3ee !important;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .hrh-cta-pill:hover {
+      opacity: 1 !important;
+      background: rgba(247, 243, 238, 0.26);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .hrh-links {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.7em;
+      white-space: nowrap;
+    }
+    .hrh-links span { opacity: 0.75; }
+
+    .hrh-foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px clamp(20px, 3vw, 40px);
+    }
+    .hrh-bio {
+      margin: 0;
+      max-width: 25em;
+      font-size: clamp(12.5px, 1.05vw, 14.5px);
+      font-weight: 600;
+      line-height: 1.42;
+      letter-spacing: -0.01em;
+      background: rgba(247, 243, 238, 0.14);
+      border: 1px solid rgba(247, 243, 238, 0.34);
+      border-radius: 18px;
+      padding: 13px 17px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .whisper-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      column-gap: 0.32em;
+    }
+    .whisper-word {
+      display: inline-block;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .whisper-word.in {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .hrh-agents-dock {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(247, 243, 238, 0.14);
+      border: 1px solid rgba(247, 243, 238, 0.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      flex-shrink: 0;
+    }
+    .hrh-agents-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.92;
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+    .hrh-agent-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hrh-agent-btn:hover {
+      transform: translateY(-4px) scale(1.14);
+    }
+    @media (max-width: 768px) {
+      .hrh-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+      .hrh-bio {
+        max-width: 100%;
+        font-size: 12.5px;
+        padding: 11px 14px;
+      }
+      .hrh-agents-dock {
+        padding: 7px 12px;
+        gap: 8px;
+      }
+      .hrh-agent-btn canvas {
+        width: 28px !important;
+        height: 28px !important;
+      }
+      .visara-chat-section {
+        padding: 48px 14px 40px 14px;
+      }
+      .prompt-wrapper,
+      .prompt-wrapper.expanded {
+        max-width: 100%;
+      }
+      .msg-bubble {
+        max-width: 90%;
+        padding: 12px 14px;
+        font-size: 13.5px;
+      }
+      .model-dropdown {
+        width: min(230px, 82vw);
+      }
+    }
+
+    .hrh-count {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 3;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .hrh-grid { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+    .hrh-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    .hrh-card-img { position: relative; overflow: hidden; background: #0d1117; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); }
+    .hrh-card-img img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+    .hrh-card:hover .hrh-card-img img { transform: scale(1.04); }
+    .hrh-cap {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    @keyframes hrh-rise {
+      from { transform: translateY(60%); filter: blur(12px); opacity: 0; }
+      60% { opacity: 1; }
+      to { transform: none; filter: blur(0); opacity: 1; }
+    }
+    @keyframes hrh-port {
+      from { clip-path: inset(0 0 100% 0); filter: blur(8px); }
+      to { clip-path: inset(0 0 0 0); filter: blur(0); }
+    }
+    @keyframes hrh-fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (max-width: 719px) { .hrh-links { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hrh-root[data-ready="true"] .hrh-ch,
+      .hrh-root[data-ready="true"] .hrh-port,
+      .hrh-root[data-ready="true"] .hrh-fade { animation: none; }
+    }
+
+    /* ============================================================
+       SECTION 2: VISARA CHATBOT SECTION (Glassmorphism + Supabase)
+       ============================================================ */
+    .visara-chat-section {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 20px 64px 20px;
+      background-color: #080a0f;
+      background-image:
+        radial-gradient(125% 110% at 50% 105%, rgba(242, 20, 12, 0.38) 0%, rgba(245, 87, 2, 0.2) 22%, rgba(56, 139, 253, 0.14) 48%, rgba(8, 10, 15, 0.96) 76%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chat-section-header {
+      text-align: center;
+      max-width: 720px;
+      margin-bottom: 20px;
+    }
+
+    .chat-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e6edf3;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3fb950;
+      box-shadow: 0 0 8px #3fb950;
+    }
+
+    .liquid-morph-wrap {
+      position: relative;
+      margin: 0 auto 12px auto;
+      width: 100%;
+      max-width: 720px;
+      height: clamp(44px, 6vw, 68px);
+      text-align: center;
+      font-family: Anton, Impact, sans-serif;
+      font-size: clamp(32px, 4.4vw, 54px);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: #f7f3ee;
+      overflow: hidden;
+    }
+    .kinetic-char {
+      display: inline-block;
+      animation: kineticRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    @keyframes kineticRise {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .chat-section-header p {
+      margin: 0;
+      font-size: 15px;
+      color: #9aa4b2;
+      line-height: 1.5;
+    }
+
+    /* Indexed Docs Status Strip */
+    .docs-strip {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .doc-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e6edf3;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .doc-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .doc-chip-del {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 0 4px;
+      margin-left: 6px;
+      font-size: 11px;
+      line-height: 1;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .doc-chip-del:hover {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.16);
+    }
+
+    /* ── Top Controls Bar & Load Controller (Apple Dark Slate / Titanium) ── */
+    .chat-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 820px;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chat-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .load-controller-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      user-select: none;
+      transition: all 0.25s ease;
+    }
+    .load-controller-pill .load-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .load-controller-pill.status-guarded .load-dot {
+      background: #cbd5e1;
+    }
+    .load-controller-pill.status-overload .load-dot {
+      background: #f1f5f9;
+    }
+
+    /* ── Luxury Apple-Style Workspace Floating Dropdown Menu ── */
+    .workspace-dropdown-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+    .dropdown-trigger-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+    .dropdown-trigger-btn svg {
+      transition: transform 0.2s ease;
+      color: #94a3b8;
+    }
+    .workspace-dropdown-wrap.open .dropdown-trigger-btn svg {
+      transform: rotate(180deg);
+    }
+
+    .workspace-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 280px;
+      background: #0f131a;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.15);
+      padding: 8px;
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      animation: dropdown-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .workspace-dropdown-wrap.open .workspace-dropdown-menu {
+      display: flex;
+    }
+
+    @keyframes dropdown-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .dropdown-load-card {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      margin-bottom: 4px;
+    }
+    .dropdown-load-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .status-badge-optimal {
+      font-size: 9.5px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .status-badge-optimal.status-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .load-meter-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .load-meter-fill {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .dropdown-load-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.06);
+      margin: 4px 0;
+    }
+
+    .dropdown-item-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: #f1f5f9;
+    }
+    .dropdown-item-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .dropdown-item-btn .item-content {
+      display: flex;
+      flex-direction: column;
+    }
+    .dropdown-item-btn .item-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .dropdown-item-btn .item-desc {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .dropdown-footer {
+      padding: 6px 10px 4px;
+      font-size: 9.5px;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .doc-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #e6edf3;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .doc-clear-btn:hover {
+      background: rgba(255, 123, 114, 0.16);
+      color: #ff7b72;
+      border-color: rgba(255, 123, 114, 0.45);
+    }
+
+    /* Upload Progress Bar */
+    .upload-progress-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 14px;
+      display: none;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .upload-progress-track {
+      height: 5px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .upload-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), #f7f3ee);
+      transition: width 0.3s ease;
+    }
+    .upload-progress-text {
+      font-size: 11.5px;
+      color: #d0d7de;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Chat Thread */
+    .chat-thread {
+      width: 100%;
+      max-width: 740px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding: 6px 4px;
+    }
+    .chat-thread::-webkit-scrollbar { width: 5px; }
+    .chat-thread::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .msg-row.user { flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .msg-row.assistant .msg-avatar {
+      background: transparent;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+    .live-orb-canvas {
+      display: block;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .msg-row.user .msg-avatar {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f7f3ee;
+    }
+
+    .msg-bubble {
+      max-width: 84%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.58;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .msg-row.user .msg-bubble {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f7f3ee;
+    }
+    .msg-row.assistant .msg-bubble {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e6edf3;
+    }
+    .msg-row.assistant .msg-bubble.is-thinking {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 4px 0 !important;
+    }
+
+    .citations-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .citation-chip {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: #e6edf3;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .citation-chip:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ============================================================
+       21st.dev AI CHAT INPUT (Glassmorphism PromptInput)
+       ============================================================ */
+    .prompt-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 340px;
+      transition: max-width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 20;
+    }
+    .prompt-wrapper.expanded {
+      max-width: 540px;
+    }
+
+    .attachment-drawer {
+      width: 100%;
+      height: 0;
+      position: relative;
+      overflow: hidden;
+      transition: height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .attachment-drawer.visible {
+      height: 68px;
+    }
+    .attachment-tray {
+      position: absolute;
+      bottom: -8px;
+      left: 20px;
+      right: 20px;
+      height: 68px;
+      background: rgba(22, 27, 34, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+      padding: 8px 10px 4px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      overflow-x: auto;
+      transform: translateY(100%);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease-out;
+    }
+    .attachment-drawer.visible .attachment-tray {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .attach-thumb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(13, 17, 23, 0.9);
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f7f3ee;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .attach-thumb:hover { transform: scale(1.05); }
+    .attach-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .attach-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(8, 10, 15, 0.85);
+      color: #fff;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .attach-thumb:hover .attach-remove { opacity: 1; }
+
+    .prompt-card {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(20, 22, 28, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s;
+      overflow: hidden;
+      cursor: default;
+    }
+    .prompt-wrapper.expanded .prompt-card {
+      height: 120px;
+      overflow: visible;
+      cursor: text;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .prompt-placeholder-btn {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 0 52px 0 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(247, 243, 238, 0.65);
+      cursor: text;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .prompt-wrapper.expanded .prompt-placeholder-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+    }
+
+    .prompt-textarea {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      width: 100%;
+      height: 68px;
+      resize: none;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 14px 52px 8px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 22px;
+      color: #f7f3ee;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .prompt-textarea::placeholder { color: rgba(247, 243, 238, 0.45); }
+    .prompt-wrapper.expanded .prompt-textarea {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .prompt-actions {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 52px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .prompt-wrapper.expanded .prompt-actions {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .prompt-wrapper.recording .prompt-actions {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Buttons inside Input */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: rgba(247, 243, 238, 0.85);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 0 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    .model-select-wrap {
+      position: relative;
+    }
+    .model-dropdown {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      width: 230px;
+      background: rgba(18, 22, 30, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 60;
+    }
+    .model-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .model-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: rgba(247, 243, 238, 0.82);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .model-option:hover, .model-option.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .model-tag {
+      font-size: 10px;
+      color: #79c0ff;
+      font-weight: 600;
+    }
+
+    .plus-attach-btn {
+      margin-left: auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: rgba(247, 243, 238, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .plus-attach-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+    }
+
+    .audio-viz {
+      position: absolute;
+      right: 50px;
+      bottom: 8px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .prompt-wrapper.recording .audio-viz { opacity: 1; }
+    .audio-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: #f7f3ee;
+      transition: height 0.08s ease-out;
+    }
+
+    .action-circle-btn {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 12;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .action-circle-btn:hover {
+      transform: scale(1.06);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Sample Prompts (Glassmorphism Pills) */
+    .sample-prompts {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 720px;
+    }
+    .sample-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.2);
+      color: #e6edf3;
+      padding: 0 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sample-pill:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Evidence Lightbox Modal (Glass Card + FLIP Morph) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 200;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+    .modal-card {
+      position: fixed;
+      background: rgba(20, 24, 32, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 14.5px; font-weight: 700; color: #f0f6fc; }
+    .modal-sub { font-size: 11.5px; color: #a0aab6; }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e6edf3;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.18); }
+    .modal-body-img {
+      padding: 18px;
+      background: rgba(8, 10, 15, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      overflow: auto;
+    }
+    .evidence-frame {
+      position: relative;
+      max-width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .evidence-frame img {
+      max-width: 100%;
+      max-height: 64vh;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* ── 4K Zoom Lightbox Toolbar ── */
+    .zoom-toolbar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 20, 28, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+    }
+    .zoom-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f0f6fc;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .zoom-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #f1f5f9;
+    }
+    .zoom-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      min-width: 44px;
+      text-align: center;
+      user-select: none;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .modal-act-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .modal-act-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+    .export-drawer {
+      position: absolute;
+      top: 56px;
+      right: 0;
+      left: 0;
+      bottom: 0;
+      background: rgba(12, 16, 24, 0.96);
+      backdrop-filter: blur(20px);
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      padding: 18px;
+    }
+    .export-drawer.open {
+      display: flex;
+    }
+    .export-code-box {
+      flex: 1;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 14px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow: auto;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    /* ── Cross-Page Visual Comparator ── */
+    .compare-modal-body {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 16px;
+      overflow: auto;
+      background: rgba(8, 10, 15, 0.6);
+    }
+    .compare-modal-body.open {
+      display: flex;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .compare-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .compare-card img {
+      max-height: 28vh;
+      max-width: 100%;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .compare-diff-card {
+      background: rgba(15, 22, 34, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 14px;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      max-height: 26vh;
+      overflow-y: auto;
+    }
+
+    /* ── Visual Landmark Filmstrip ── */
+    .filmstrip-wrap {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto 16px;
+      display: none;
+      flex-direction: column;
+      background: rgba(15, 20, 28, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+    }
+    .filmstrip-wrap.open {
+      display: flex;
+    }
+    .filmstrip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .filmstrip-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filmstrip-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+    }
+    .filmstrip-card {
+      flex: 0 0 115px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .filmstrip-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .filmstrip-thumb {
+      width: 100%;
+      height: 74px;
+      object-fit: cover;
+      display: block;
+      background: #080c14;
+    }
+    .filmstrip-info {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .filmstrip-page {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .filmstrip-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      display: inline-block;
+      width: fit-content;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tag-schematic, .tag-story, .tag-table, .tag-chart, .tag-blueprint {
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .citation-action-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .action-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s;
+    }
+    .action-chip:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #f1f5f9;
+    }
+
+    /* ============================================================
+       21st.dev AI THINKING ORB (MorphOrb)
+       ============================================================ */
+    .mo-orb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px 8px 18px;
+      min-width: 190px;
+    }
+    .mo-orb-canvas {
+      width: 150px;
+      height: 150px;
+      display: block;
+    }
+    .mo-status {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(247, 243, 238, 0.78);
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      animation: mo-in 0.25s ease-out;
+    }
+    .mo-status.done {
+      color: #e2e8f0;
+    }
+    .mo-dots {
+      display: inline-flex;
+      gap: 2px;
+      margin-left: 2px;
+    }
+    .mo-dots i {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      font-style: normal;
+      animation: mo-dot 1.2s infinite both;
+    }
+    .mo-dots i:nth-child(2) { animation-delay: 0.2s; }
+    .mo-dots i:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes mo-dot {
+      0%, 80%, 100% { opacity: 0.25; }
+      40% { opacity: 1; }
+    }
+    @keyframes mo-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ============================================================
+       APPLE TAHOE LIQUID GLASS (Refraction + Rim Specular + Pointer Glow)
+       ============================================================ */
+    [data-liquid-glass] {
+      isolation: isolate;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.14), 0 8px 24px -6px rgb(0 0 0 / 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .lg-lens {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .lg-overlay {
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .lg-glow {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--lg-glow, 0);
+      transition: opacity 0.28s ease;
+      background-image: radial-gradient(
+        var(--lg-glow-size, 90px) circle at var(--lg-glow-x, 50%) var(--lg-glow-y, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 68%
+      );
+    }
+    [data-lg-interactive="true"] {
+      transition: transform 0.36s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s, border-color 0.2s !important;
+    }
+    [data-lg-interactive="true"]:active {
+      transform: scale(0.96) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       SECTION 1: HELIX RIBBON HERO (Visara Product Showcase)
+       ============================================================ -->
+  <main style="width: 100%;">
+    <section
+      id="hrh-root"
+      class="hrh-root"
+      style="height: calc(100svh * 6); --hrh-bg: #f2140c; --hrh-fg: #f7f3ee;"
+      aria-label="Meet Visara"
+    >
+      <div id="hrh-stage" class="hrh-stage" style="height: 100svh; width: 100%;">
+        <div id="hrh-view" class="hrh-view">
+          <div class="hrh-scene">
+            <h1 id="hrh-l1" class="hrh-line" style="margin: 0;" aria-label="Meet Visara"></h1>
+            <div id="hrh-port" class="hrh-port">
+              <img
+                src="/assets/clay_02.jpg"
+                alt="Visara Clay Robot Owl Inspecting Storybook"
+                width="480"
+                height="600"
+                draggable="false"
+              />
+            </div>
+            <div id="hrh-l2" class="hrh-line" aria-hidden="true"></div>
+            <div id="hrh-group" class="hrh-group" aria-hidden="true" style="visibility: hidden;">
+              <div id="hrh-screw" class="hrh-screw"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hrh-count" class="hrh-count">
+          <span class="hrh-fade" style="display: block;">( 6 visual modules )</span>
+        </div>
+
+        <div id="hrh-grid" class="hrh-grid"></div>
+
+        <div id="hrh-foot" class="hrh-foot">
+          <p class="hrh-bio hrh-fade">
+            Visara solves text-only RAG failure on schematics, CAD blueprints, and charts — indexing pages into CLIP ViT-B/32 vectors, storing assets in Supabase, and answering with grounded visual citations.
+          </p>
+          <div class="hrh-agents-dock hrh-fade" aria-label="Vision LLM Agents">
+            <span class="hrh-agents-label">Vision Agents</span>
+            <button type="button" class="hrh-agent-btn" title="Nemotron 3.5 Super VL" onclick="pickHeroAgent('nvidia/nemotron-3.5-super-vl:free')">
+              <canvas class="live-orb-canvas" width="34" height="34" style="width:34px;height:34px" data-orb-model="nvidia/nemotron-3.5-super-vl:free"></canvas>
+            </button>
+            <button type="button" class="hrh-agent-btn" title="Nemotron 3 Nano Omni" onclick="pickHeroAgent('nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free')">
+              <canvas class="live-orb-canvas" width="34" height="34" style="width:34px;height:34px" data-orb-model="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"></canvas>
+            </button>
+            <button type="button" class="hrh-agent-btn" title="Gemma 4 31B Vision" onclick="pickHeroAgent('google/gemma-4-31b-it:free')">
+              <canvas class="live-orb-canvas" width="34" height="34" style="width:34px;height:34px" data-orb-model="google/gemma-4-31b-it:free"></canvas>
+            </button>
+            <button type="button" class="hrh-agent-btn" title="Gemma 4 26B Vision" onclick="pickHeroAgent('google/gemma-4-26b-a4b-it:free')">
+              <canvas class="live-orb-canvas" width="34" height="34" style="width:34px;height:34px" data-orb-model="google/gemma-4-26b-a4b-it:free"></canvas>
+            </button>
+            <button type="button" class="hrh-agent-btn" title="Ling 3.2 Flash Vision" onclick="pickHeroAgent('inclusionai/ling-3.2-flash:free')">
+              <canvas class="live-orb-canvas" width="34" height="34" style="width:34px;height:34px" data-orb-model="inclusionai/ling-3.2-flash:free"></canvas>
+            </button>
+          </div>
+        </div>
+
+        <nav class="hrh-nav hrh-fade" aria-label="Main">
+          <a href="#hrh-root">VISARA</a>
+          <div class="hrh-links">
+            <a href="#hrh-root">Overview</a>
+            <span aria-hidden="true">/</span>
+            <a href="#visara-chat">Upload &amp; Ask</a>
+          </div>
+          <a href="#visara-chat" class="hrh-cta-pill">Ask Visara</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: INTEGRATED MULTIMODAL CHATBOT (Supabase Synced)
+         ============================================================ -->
+    <section id="visara-chat" class="visara-chat-section">
+      <div class="chat-section-header">
+        <div class="chat-top-bar">
+          <div class="chat-eyebrow" style="margin:0;">
+            <span class="sync-dot" id="supabase-sync-dot"></span>
+            <span id="supabase-sync-label">Visara · Multimodal Visual RAG · Md Ibrahim</span>
+          </div>
+          <div class="chat-top-actions">
+            <span class="load-controller-pill" id="global-load-pill" title="Visara Load Controller & Crash Guard">
+              <span class="load-dot"></span>
+              <span id="load-label">Load: Optimal (0/2)</span>
+            </span>
+            <div class="workspace-dropdown-wrap" id="workspace-dropdown-wrap">
+              <button type="button" class="dropdown-trigger-btn" id="workspace-dropdown-btn" onclick="toggleWorkspaceDropdown(event)" aria-label="Open Workspace Menu">
+                <span>Workspace</span>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+
+              <!-- Luxury Apple-Style Floating Dropdown Menu -->
+              <div class="workspace-dropdown-menu" id="workspace-dropdown-menu">
+                <div class="dropdown-load-card">
+                  <div class="dropdown-load-header">
+                    <span>Concurrency Guard</span>
+                    <span class="status-badge-optimal" id="drawer-load-badge">Optimal</span>
+                  </div>
+                  <div class="load-meter-track">
+                    <div class="load-meter-fill" id="drawer-load-fill" style="width:0%;"></div>
+                  </div>
+                  <div class="dropdown-load-meta">
+                    <span id="drawer-workers-text">0 / 2 Active</span>
+                    <span id="drawer-guard-text">Guard Active</span>
+                  </div>
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <button type="button" class="dropdown-item-btn" onclick="toggleFilmstrip(); closeWorkspaceDropdown();">
+                  <div class="item-content">
+                    <div class="item-title">Document Filmstrip</div>
+                    <div class="item-desc">Browse indexed pages and visual tags</div>
+                  </div>
+                </button>
+
+                <button type="button" class="dropdown-item-btn" onclick="openGlobalComparator(); closeWorkspaceDropdown();">
+                  <div class="item-content">
+                    <div class="item-title">Page Comparator</div>
+                    <div class="item-desc">Side-by-side visual diagram comparison</div>
+                  </div>
+                </button>
+
+                <button type="button" class="dropdown-item-btn" onclick="clearChatHistory(); closeWorkspaceDropdown();">
+                  <div class="item-content">
+                    <div class="item-title">Clear Conversation</div>
+                    <div class="item-desc">Reset active turns and chat history</div>
+                  </div>
+                </button>
+
+                <button type="button" class="dropdown-item-btn danger" onclick="clearDocs(); closeWorkspaceDropdown();">
+                  <div class="item-content">
+                    <div class="item-title" style="color:#f87171;">Delete All Documents</div>
+                    <div class="item-desc">Purge visual vector index & remove all PDFs</div>
+                  </div>
+                </button>
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-footer">
+                  Visara Multimodal Visual Intelligence
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="liquid-morph-wrap" aria-label="Upload Diagrams. Ask Anything.">
+          <span id="liquid-t1" class="liquid-morph-span"></span>
+          <span id="liquid-t2" class="liquid-morph-span"></span>
+        </div>
+        <svg id="liquid-filters" style="position:absolute;width:0;height:0;pointer-events:none" aria-hidden="true">
+          <defs>
+            <filter id="threshold">
+              <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140" />
+            </filter>
+          </defs>
+        </svg>
+        <p id="visara-whisper" class="whisper-text-target">
+          Drop technical PDFs, circuit schematics, or storybooks. Visara slices every page into CLIP 512-D embeddings and answers with exact visual evidence.
+        </p>
+      </div>
+
+      <!-- Indexed Documents Strip (Clean Document Badges without loose buttons) -->
+      <div class="docs-strip" id="docs-strip">
+        <span class="doc-chip"><span class="dot"></span> Loading indexed documents...</span>
+      </div>
+
+      <!-- Visual Landmark Filmstrip Carousel (TOC) -->
+      <div class="filmstrip-wrap" id="filmstrip-wrap">
+        <div class="filmstrip-header">
+          <div class="filmstrip-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+            Visual Landmark Filmstrip (TOC)
+          </div>
+          <button type="button" class="doc-clear-btn" onclick="toggleFilmstrip(false)" style="margin:0;padding:2px 8px;font-size:11px;">Close ✕</button>
+        </div>
+        <div class="filmstrip-scroll" id="filmstrip-scroll">
+          <span style="font-size:11px;color:#64748b;padding:8px;">Loading visual pages...</span>
+        </div>
+      </div>
+
+      <!-- Upload Vectorization Progress -->
+      <div class="upload-progress-wrap" id="upload-progress-wrap">
+        <div class="upload-progress-track">
+          <div class="upload-progress-fill" id="upload-progress-fill"></div>
+        </div>
+        <div class="upload-progress-text" id="upload-progress-text">Vectorizing pages into CLIP space...</div>
+      </div>
+
+      <!-- Conversation Thread -->
+      <div class="chat-thread" id="chat-thread"></div>
+
+      <!-- 21st.dev AI Chat Input (Glassmorphism PromptInput) -->
+      <div class="prompt-wrapper" id="prompt-wrapper">
+        <input type="file" id="hidden-file-input" accept=".pdf,.png,.jpg,.jpeg" multiple style="display:none" />
+
+        <div class="attachment-drawer" id="attachment-drawer">
+          <div class="attachment-tray" id="attachment-tray"></div>
+        </div>
+
+        <div class="prompt-card" id="prompt-card">
+          <button type="button" class="prompt-placeholder-btn" id="prompt-placeholder-btn">
+            Ask Visara about your PDFs or schematics...
+          </button>
+
+          <textarea
+            id="prompt-textarea"
+            class="prompt-textarea"
+            placeholder="Ask Visara about your PDFs or schematics..."
+            aria-label="Ask Visara"
+          ></textarea>
+
+          <!-- Bottom Actions -->
+          <div class="prompt-actions">
+            <div class="model-select-wrap">
+              <div class="model-dropdown" id="model-dropdown">
+                <button type="button" class="model-option active" data-id="nvidia/nemotron-3.5-super-vl:free" data-label="Nemotron 3.5 VL">
+                  <span style="display:inline-flex;align-items:center;gap:8px;"><canvas class="live-orb-canvas" width="18" height="18" style="width:18px;height:18px" data-orb-model="nvidia/nemotron-3.5-super-vl:free"></canvas><span>Nemotron 3.5 Super VL</span></span><span class="model-tag">Best</span>
+                </button>
+                <button type="button" class="model-option" data-id="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free" data-label="Nemotron 3 Nano">
+                  <span style="display:inline-flex;align-items:center;gap:8px;"><canvas class="live-orb-canvas" width="18" height="18" style="width:18px;height:18px" data-orb-model="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"></canvas><span>Nemotron 3 Nano Omni</span></span><span class="model-tag">Omni</span>
+                </button>
+                <button type="button" class="model-option" data-id="google/gemma-4-31b-it:free" data-label="Gemma 4 31B">
+                  <span style="display:inline-flex;align-items:center;gap:8px;"><canvas class="live-orb-canvas" width="18" height="18" style="width:18px;height:18px" data-orb-model="google/gemma-4-31b-it:free"></canvas><span>Gemma 4 31B Vision</span></span><span class="model-tag">Google</span>
+                </button>
+                <button type="button" class="model-option" data-id="google/gemma-4-26b-a4b-it:free" data-label="Gemma 4 26B">
+                  <span style="display:inline-flex;align-items:center;gap:8px;"><canvas class="live-orb-canvas" width="18" height="18" style="width:18px;height:18px" data-orb-model="google/gemma-4-26b-a4b-it:free"></canvas><span>Gemma 4 26B Vision</span></span><span class="model-tag">Fast</span>
+                </button>
+                <button type="button" class="model-option" data-id="inclusionai/ling-3.2-flash:free" data-label="Ling 3.2 Flash">
+                  <span style="display:inline-flex;align-items:center;gap:8px;"><canvas class="live-orb-canvas" width="18" height="18" style="width:18px;height:18px" data-orb-model="inclusionai/ling-3.2-flash:free"></canvas><span>Ling 3.2 Flash Vision</span></span><span class="model-tag">Flash</span>
+                </button>
+              </div>
+              <button type="button" class="pill-btn" id="model-pill-btn" title="Select Vision Model">
+                <canvas class="live-orb-canvas" id="pill-orb-canvas" width="18" height="18" style="width:18px;height:18px" data-orb-model="nvidia/nemotron-3.5-super-vl:free"></canvas>
+                <span id="model-label">Nemotron 3.5 VL</span>
+              </button>
+            </div>
+
+            <button type="button" class="pill-btn" id="effort-pill-btn" title="Cycle Response Mode (Auto / Detailed / Concise / Visual OCR)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" id="effort-svg">
+                <path id="auto-sparkle" d="M7 1.5L8.2 5.3L12 6.5L8.2 7.7L7 11.5L5.8 7.7L2 6.5L5.8 5.3L7 1.5Z" fill="#f1f5f9" />
+                <rect x="1.5" y="8" width="2.5" height="4.5" rx="1" fill="currentColor" id="bar-1" opacity="1" style="display:none;" />
+                <rect x="5.75" y="5" width="2.5" height="7.5" rx="1" fill="currentColor" id="bar-2" opacity="1" style="display:none;" />
+                <rect x="10" y="2" width="2.5" height="10.5" rx="1" fill="currentColor" id="bar-3" opacity="0.3" style="display:none;" />
+              </svg>
+              <span id="effort-label" style="color:#f1f5f9;font-weight:600;">Auto</span>
+            </button>
+
+            <button type="button" class="plus-attach-btn" id="plus-attach-btn" title="Upload PDF or Diagram">
+              <svg width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Voice Audio Visualizer -->
+          <div class="audio-viz" id="audio-viz">
+            <div class="audio-bar"></div>
+            <div class="audio-bar"></div>
+            <div class="audio-bar"></div>
+            <div class="audio-bar"></div>
+            <div class="audio-bar"></div>
+          </div>
+
+          <!-- Mic / Stop / Send Circle Button -->
+          <button type="button" class="action-circle-btn" id="action-circle-btn" aria-label="Use voice input">
+            <svg id="icon-mic" width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <rect x="5" y="1" width="4" height="7" rx="2" stroke="currentColor" stroke-width="1.5" />
+              <path d="M2.75 6.5V7a4.25 4.25 0 0 0 8.5 0v-.5M7 11.25V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <svg id="icon-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" style="display:none;">
+              <path d="M7 12V2M7 2L2.5 6.5M7 2L11.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg id="icon-stop" width="14" height="14" viewBox="0 0 14 14" fill="none" style="display:none;">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Sample Prompts (Tucked into Hamburger Menu to eliminate button clutter) -->
+      <div class="sample-prompts" style="display:none;">
+        <button type="button" class="sample-pill" onclick="askSample('Explain the cryogenic cooling system in Figure 1')">Cryogenic Cooling Loop</button>
+        <button type="button" class="sample-pill" onclick="askSample('What are the pinouts for the STM32H7 flight MCU in Figure 2?')">Avionics MCU Pinouts</button>
+        <button type="button" class="sample-pill" onclick="askSample('What is the turbopump cavitation limit in Figure 3?')">Turbopump Envelope</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Visual Evidence Lightbox Modal (Glass Card + 4K Zoom + Exporter + Comparator) -->
+  <div class="modal-overlay" id="evidence-modal">
+    <div class="modal-card" id="evidence-modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-doc-title">Retrieved Visual Evidence</div>
+          <div class="modal-sub" id="modal-doc-sub">Page 1 · Match: 96.4%</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-act-btn" onclick="openExportDrawer('mermaid')" title="Export diagram as Mermaid flowchart">Mermaid</button>
+          <button type="button" class="modal-act-btn" onclick="openExportDrawer('table')" title="Export page table as Markdown">Table</button>
+          <button type="button" class="modal-act-btn" onclick="openExportDrawer('latex')" title="Export formulas as LaTeX">LaTeX</button>
+          <button type="button" class="modal-act-btn" onclick="toggleCompareMode()" id="modal-compare-toggle-btn" title="Compare side-by-side with another page">Compare</button>
+          <button type="button" class="modal-close" onclick="closeEvidenceModal()" aria-label="Close modal">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2.5 2.5L11.5 11.5M11.5 2.5L2.5 11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single Page 4K Pan & Zoom Mode -->
+      <div class="modal-body-img" id="modal-single-body" style="position:relative;">
+        <div class="evidence-frame" id="zoom-frame" style="overflow:hidden; cursor:grab; user-select:none;">
+          <img id="modal-evidence-img" src="" alt="Visual Evidence" style="transition: transform 0.12s ease-out; transform-origin: center center;" />
+        </div>
+        <!-- 4K Zoom Floating Toolbar -->
+        <div class="zoom-toolbar">
+          <button type="button" class="zoom-btn" onclick="applyZoom(-0.25)" title="Zoom Out">−</button>
+          <span class="zoom-badge" id="zoom-badge">100%</span>
+          <button type="button" class="zoom-btn" onclick="applyZoom(0.25)" title="Zoom In">+</button>
+          <button type="button" class="modal-act-btn" onclick="resetZoom()" style="margin-left:4px;padding:3px 8px;">Reset</button>
+          <button type="button" class="modal-act-btn" onclick="setZoom(2.5)" style="padding:3px 8px;">250%</button>
+          <button type="button" class="modal-act-btn" onclick="setZoom(4.0)" style="padding:3px 8px;">400%</button>
+        </div>
+      </div>
+
+      <!-- Cross-Page Comparator Split Mode -->
+      <div class="compare-modal-body" id="modal-compare-body">
+        <div class="compare-grid">
+          <div class="compare-card">
+            <div style="font-size:12px; font-weight:700; color:#f1f5f9; margin-bottom:6px;" id="compare-title-a">Page A</div>
+            <img id="compare-img-a" src="" alt="Page A" />
+          </div>
+          <div class="compare-card">
+            <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px; display:flex; justify-content:center; align-items:center; gap:8px;">
+              <span id="compare-title-b">Page B:</span>
+              <select id="compare-page-select" style="background:#0f172a; color:#fff; border:1px solid rgba(255,255,255,0.2); border-radius:6px; padding:2px 6px; font-size:11px;" onchange="updateCompareImageB()">
+              </select>
+            </div>
+            <img id="compare-img-b" src="" alt="Page B" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:center; margin-bottom:10px;">
+          <button type="button" class="liquid-glass-btn" style="padding:8px 18px; font-size:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#f1f5f9;" onclick="runCompareDiff()">⚡ Run AI Visual Diff (Page A vs Page B)</button>
+        </div>
+        <div class="compare-diff-card" id="compare-diff-result">
+          Click <strong>Run AI Visual Diff</strong> to generate a side-by-side component & layout comparison.
+        </div>
+      </div>
+
+      <!-- 1-Click Diagram Exporter Drawer -->
+      <div class="export-drawer" id="export-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:700; color:#f0f6fc;" id="export-drawer-title">Exported Code</div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="modal-act-btn" onclick="copyExportCode()" id="copy-export-btn">Copy Code</button>
+            <button type="button" class="doc-clear-btn" onclick="closeExportDrawer()" style="margin:0;padding:2px 8px;font-size:11px;">Close ✕</button>
+          </div>
+        </div>
+        <pre class="export-code-box" id="export-code-box">Generating export...</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCRIPTS: HELIX RIBBON HERO + VISARA AI CHAT INPUT + SUPABASE
+       ============================================================ -->
+  <script>
+    /* 1. Helix Ribbon Hero Engine */
+    (function () {
+      const PROJECTS = [
+        { src: "/assets/clay_01.jpg", title: "Upload Stories & PDFs" },
+        { src: "/assets/clay_02.jpg", title: "Visual AI Inspection" },
+        { src: "/assets/clay_03.jpg", title: "Image & Comic Orbit" },
+        { src: "/assets/clay_04.jpg", title: "100-Page Batch Indexing" },
+        { src: "/assets/clay_05.jpg", title: "Ask & Visual Grounding" },
+        { src: "/assets/clay_06.jpg", title: "Instant PDF Ingestion" },
+        { src: "/assets/clay_01.jpg", title: "Cloud Vault Sync" },
+        { src: "/assets/clay_02.jpg", title: "Smart Magnifier OCR" },
+        { src: "/assets/clay_03.jpg", title: "Multimodal Vector Orb" },
+        { src: "/assets/clay_04.jpg", title: "CLIP Memory Gems" },
+        { src: "/assets/clay_05.jpg", title: "Story Scene Reasoning" },
+        { src: "/assets/clay_06.jpg", title: "Zero-OCR Retrieval" }
+      ];
+
+      const GREETING = "Hey, meet";
+      const NAME = "Visara.";
+      const AUTO_PLAY = true;
+
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const seg = (p, a, b) => clamp01((p - a) / (b - a));
+      const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+      const easeSine = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+      const px = (v) => v.toFixed(2) + "px";
+
+      const PHASE = {
+        bio: [0, 0.06], split: [0.08, 0.36], helix: [0.02, 0.62],
+        grid: [0.53, 0.63], gridStagger: 0.026, gridScroll: [0.8, 1],
+        calmOut: [0.04, 0.2], calmIn: [0.42, 0.58],
+      };
+      const HELIX = { perTurn: 7, slices: 4, pitch: 1.34, tiltZ: -17, tiltX: -9 };
+      const AUTO = { play: 10000, hold: 2400, rewind: 3400, rest: 1600 };
+
+      const headline = (p) => { const t = easeInOut(seg(p, PHASE.split[0], PHASE.split[1])); return { l1: t, l2: -t, gone: t >= 1 }; };
+      const helix = (p) => { const t = seg(p, PHASE.helix[0], PHASE.helix[1]); return { rise: easeSine(t) * 0.35 + t * 0.65, spin: -0.85 * Math.PI + t * 2.1 * Math.PI, t }; };
+      const gridCard = (p, i) => { const a = PHASE.grid[0] + i * PHASE.gridStagger; return easeOut(seg(p, a, a + (PHASE.grid[1] - PHASE.grid[0]))); };
+      const gridScroll = (p) => easeInOut(seg(p, PHASE.gridScroll[0], PHASE.gridScroll[1]));
+      const autoProgress = (ms) => {
+        const cycle = AUTO.play + AUTO.hold + AUTO.rewind + AUTO.rest;
+        const m = ((ms % cycle) + cycle) % cycle;
+        if (m < AUTO.play) return easeSine(m / AUTO.play);
+        if (m < AUTO.play + AUTO.hold) return 1;
+        if (m < AUTO.play + AUTO.hold + AUTO.rewind) return 1 - easeSine((m - AUTO.play - AUTO.hold) / AUTO.rewind);
+        return 0;
+      };
+      const prefersReduced = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function buildLetters(text, delay0) {
+        const frag = document.createDocumentFragment();
+        Array.from(text).forEach((c, i) => {
+          const span = document.createElement("span");
+          span.className = "hrh-ch";
+          span.style.animationDelay = (delay0 + i * 0.045) + "s";
+          if (c === " ") {
+            const sp = document.createElement("span");
+            sp.style.display = "inline-block";
+            sp.style.width = "0.12em";
+            span.appendChild(sp);
+          } else { span.textContent = c; }
+          frag.appendChild(span);
+        });
+        return frag;
+      }
+
+      const root = document.getElementById("hrh-root");
+      const stage = document.getElementById("hrh-stage");
+      const view = document.getElementById("hrh-view");
+      const group = document.getElementById("hrh-group");
+      const screw = document.getElementById("hrh-screw");
+      const l1 = document.getElementById("hrh-l1");
+      const l2 = document.getElementById("hrh-l2");
+      const port = document.getElementById("hrh-port");
+      const countEl = document.getElementById("hrh-count");
+      const foot = document.getElementById("hrh-foot");
+      const grid = document.getElementById("hrh-grid");
+
+      const firstWord = GREETING.split(" ")[0];
+      const restWords = GREETING.slice(firstWord.length);
+      const leadSpan = document.createElement("span");
+      leadSpan.setAttribute("data-lead", "");
+      leadSpan.style.display = "inline-block";
+      leadSpan.appendChild(buildLetters(firstWord + " ", 0.08));
+      l1.appendChild(leadSpan);
+      l1.appendChild(buildLetters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045));
+      l2.appendChild(buildLetters(NAME, 0.3));
+
+      const ribbon = PROJECTS.slice(0, 12).reverse();
+      const tiles = PROJECTS.slice(0, 6);
+      const S = HELIX.slices;
+      ribbon.forEach((pr) => {
+        for (let j = 0; j < S * 2; j++) {
+          const slice = document.createElement("div");
+          slice.className = "hrh-slice";
+          slice.style.backgroundImage = "url(" + JSON.stringify(pr.src) + ")";
+          screw.appendChild(slice);
+        }
+      });
+
+      tiles.forEach((pr, i) => {
+        const card = document.createElement("a");
+        card.className = "hrh-card";
+        card.href = "#visara-chat";
+        card.innerHTML =
+          '<div class="hrh-card-img"><img src="' + pr.src + '" alt="' + pr.title + '" width="720" height="480" decoding="async" draggable="false" /></div>' +
+          '<div class="hrh-cap" style="opacity: 0;"><span>' + pr.title + '</span><span>' + (i + 1) + '/' + tiles.length + '</span></div>';
+        grid.appendChild(card);
+      });
+
+      const slices = Array.from(screw.children);
+      const cards = Array.from(grid.children);
+      const n = ribbon.length;
+      const reduced = prefersReduced();
+
+      const startEngine = () => {
+        const L = { W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0, l1x: 0, l2x: 0, cols: 3, slot: [], tw: 0, th: 0, gridH: 0, top: 0, g: 0 };
+        let cur = 0, goal = 0;
+        const shade = new Float32Array(slices.length).fill(-1);
+
+        const draw = (force) => {
+          const p = cur, W = L.W, H = L.H;
+          if (!W) return;
+          const calm = reduced;
+          const hd = headline(p);
+          const out = calm ? 1 - seg(p, PHASE.calmOut[0], PHASE.calmOut[1]) : 1;
+          const shift = W * 0.95, z = L.zHead, s = L.persp / (L.persp - z);
+          const setHead = (el, dx) => {
+            const x = Number(el.dataset.x) + dx / s, y = Number(el.dataset.y);
+            el.style.transform = "translate3d(" + px(x) + "," + px(y) + "," + px(z) + ")";
+            el.style.opacity = calm ? String(out) : hd.gone ? "0" : "1";
+          };
+          setHead(l1, calm ? 0 : hd.l1 * shift);
+          setHead(port, calm ? 0 : hd.l1 * shift);
+          setHead(l2, calm ? 0 : hd.l2 * shift);
+
+          const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1]);
+          foot.style.opacity = String(1 - bioT);
+          foot.style.transform = "translateY(" + px(bioT * 40) + ")";
+          const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08);
+          countEl.style.opacity = String(1 - cT);
+          countEl.style.transform = "translateX(" + px(-cT * 30) + ")";
+
+          const hx = helix(p);
+          if (calm || hx.t <= 0 || hx.t >= 1) { group.style.visibility = "hidden"; }
+          else {
+            group.style.visibility = "visible";
+            const span = (L.pitch * ((n - 1) * L.dTheta)) / (Math.PI * 2);
+            const reach = H / 2 + span / 2 + L.ch * 1.6;
+            const rise = reach - hx.rise * 2 * reach;
+            const phi = hx.spin, screwY = -(L.pitch * phi) / (Math.PI * 2), centre = -(span / 2) + screwY;
+            group.style.transform = "translate3d(" + px(-W * 0.04) + "," + px(rise - centre) + "," + px(-L.R) + ") rotateZ(" + HELIX.tiltZ + "deg) rotateX(" + HELIX.tiltX + "deg)";
+            screw.style.transform = "rotateY(" + ((phi * 180) / Math.PI).toFixed(3) + "deg) translateY(" + px(screwY) + ")";
+            for (let k = 0; k < slices.length; k++) {
+              const i = Math.floor(k / (2 * S)), j = Math.floor(k / 2) % S;
+              const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S) + phi;
+              const c = k % 2 ? -Math.cos(a) : Math.cos(a);
+              if (c < -0.05) continue;
+              const b = 0.66 + 0.34 * Math.max(0, c);
+              if (force || Math.abs(b - shade[k]) > 0.015) { shade[k] = b; slices[k].style.filter = "brightness(" + b.toFixed(3) + ")"; }
+            }
+          }
+
+          const scrollY = gridScroll(p), avail = H - L.top - L.g, landY = H * 0.4;
+          const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
+          const baseY = landY + (endY - landY) * scrollY;
+          for (let i = 0; i < cards.length; i++) {
+            const el = cards[i], slot = L.slot[i];
+            const t = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, i);
+            if (t <= 0) { el.style.opacity = "0"; el.style.pointerEvents = "none"; continue; }
+            el.style.pointerEvents = "auto";
+            const img = el.firstElementChild, cap = el.lastElementChild;
+            if (calm) {
+              el.style.opacity = String(t); el.style.transform = "translate(" + px(slot.x) + "," + px(baseY + slot.y) + ")";
+              img.style.width = px(L.tw); img.style.height = px(L.th); cap.style.opacity = "1"; continue;
+            }
+            const k = 1 - t, grow = 1 + 0.4 * k, w = L.tw * grow, h = L.th * grow;
+            const row = Math.floor(i / L.cols), col = i % L.cols;
+            const sx = slot.x - (w - L.tw) / 2, sy = baseY + slot.y;
+            let fromX = sx, fromY = sy;
+            if (row > 0) fromY = H + h * 0.1;
+            else if (col === 0) fromX = -w * 1.05;
+            else if (col === L.cols - 1) fromX = W + w * 0.05;
+            else fromY = -h * 1.05;
+            const x = sx + (fromX - sx) * k, y = sy + (fromY - sy) * k;
+            img.style.width = px(w); img.style.height = px(h); el.style.width = px(w);
+            el.style.opacity = String(Math.min(1, t * 3));
+            img.style.filter = k > 0.01 ? "blur(" + (k * 7).toFixed(2) + "px)" : "";
+            el.style.transform = "translate(" + px(x) + "," + px(y) + ") perspective(" + px(L.persp) + ") rotateX(" + (k * 16).toFixed(2) + "deg)";
+            cap.style.opacity = String(seg(t, 0.8, 1));
+          }
+        };
+
+        const layout = () => {
+          const W = stage.clientWidth, H = stage.clientHeight;
+          if (!W || !H) return;
+          L.W = W; L.H = H;
+          const mobile = W < 720, g = parseFloat(getComputedStyle(foot).paddingLeft) || 24;
+          L.g = g;
+          const U = Math.max(Math.min(W, H * 1.6), H * 0.62);
+          L.cw = U * 0.4; L.ch = L.cw / 1.5; L.dTheta = (Math.PI * 2) / HELIX.perTurn;
+          L.R = L.cw / L.dTheta; L.pitch = L.ch * HELIX.pitch; L.persp = U * 1.05;
+          view.style.perspective = px(L.persp);
+          const sw = 2 * L.R * Math.sin(L.dTheta / S / 2), dy = (L.pitch * (L.dTheta / S)) / (Math.PI * 2);
+          const skew = (Math.atan2(dy, sw) * 180) / Math.PI;
+          for (let k = 0; k < slices.length; k++) {
+            const back = k % 2, i = Math.floor(k / (2 * S)), j = Math.floor(k / 2) % S;
+            const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S), y = -(L.pitch * a) / (Math.PI * 2);
+            const el = slices[k];
+            el.style.width = px(sw + 2); el.style.height = px(L.ch);
+            el.style.backgroundSize = px(sw * S) + " " + px(L.ch);
+            el.style.backgroundPosition = px(1 - (back ? S - 1 - j : j) * sw) + " 0px";
+            el.style.transform = "rotateY(" + ((a * 180) / Math.PI).toFixed(3) + "deg) translate3d(" + px(-sw / 2 - 1) + "," + px(y - L.ch / 2 + dy / 2) + "," + px(L.R) + ") skewY(" + (-skew).toFixed(3) + "deg)" + (back ? " translateX(" + px(sw + 2) + ") rotateY(180deg)" : "");
+          }
+          L.zHead = -L.R * 0.45;
+          const s = L.persp / (L.persp - L.zHead);
+          l1.style.fontSize = "100px"; l2.style.fontSize = "100px";
+          const w1 = l1.offsetWidth, w2 = l2.offsetWidth, cap = 0.86, base = 0.925;
+          const lead1 = l1.querySelector("[data-lead]"), o2 = lead1 ? lead1.offsetWidth / 100 : 0.5;
+          const pw = cap * 0.8, gap = 0.06, lg = cap * 0.1;
+          const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100), bh = cap * 2 + lg;
+          const f = Math.min(((mobile ? 0.86 : 0.7) * W) / bw, ((mobile ? 0.32 : 0.38) * H) / bh);
+          const capH = cap * f, left = -(bw * f) / 2 + (mobile ? 0 : W * 0.01);
+          const topY = H * (mobile ? -0.1 : -0.1) - (bh * f) / 2;
+          const place = (el, x, capTop) => { el.style.fontSize = px(f / s); el.dataset.x = String(x / s); el.dataset.y = String((capTop - base * f + capH) / s); };
+          place(l1, left, topY); place(l2, left + o2 * f, topY + capH + lg * f);
+          L.l1x = left; L.l2x = left + o2 * f;
+          port.style.width = px((pw * f) / s); port.style.height = px(capH / s);
+          port.dataset.x = String((left + (w1 / 100 + gap) * f) / s); port.dataset.y = String(topY / s);
+          const ch = countEl.offsetHeight, baseline2 = topY + capH * 2 + lg * f;
+          countEl.style.left = px(W / 2 + left);
+          countEl.style.top = px(mobile ? H / 2 + baseline2 + 22 : H / 2 + baseline2 - ch);
+
+          const cols = mobile ? 2 : 3, gx = mobile ? 12 : Math.round(g * 0.9), gy = mobile ? 22 : Math.round(g * 1.2);
+          const navH = stage.querySelector(".hrh-nav").offsetHeight;
+          L.cols = cols; L.tw = (W - 2 * g - (cols - 1) * gx) / cols; L.th = L.tw / 1.5;
+          const capRow = 22, rows = Math.ceil(tiles.length / cols);
+          L.gridH = rows * (L.th + capRow) + (rows - 1) * gy; L.top = navH + (mobile ? 12 : g * 0.6);
+          L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: Math.floor(i / cols) * (L.th + capRow + gy) }));
+          cards.forEach((c) => { const img = c.firstElementChild; img.style.width = px(L.tw); img.style.height = px(L.th); c.style.width = px(L.tw); });
+          draw(true);
+        };
+
+        const target = () => { const r = root.getBoundingClientRect(), run = r.height - stage.offsetHeight; return run > 0 ? clamp01(-r.top / run) : 0; };
+        let auto = AUTO_PLAY && !reduced && target() < 0.002, autoT0 = -1, raf = 0, last = performance.now(), visible = true;
+        const start = last, INTRO = 1400;
+        const stop = () => { if (!auto) return; auto = false; goal = target(); };
+        const tick = (now) => {
+          const dt = Math.min(64, now - last); last = now;
+          if (auto) { if (now - start > INTRO) { if (autoT0 < 0) autoT0 = now; goal = autoProgress(now - autoT0); } else goal = 0; }
+          else goal = target();
+          if (reduced) cur = goal;
+          else { const k = 1 - Math.exp(-dt / (auto ? 40 : 110)); cur += (goal - cur) * k; if (Math.abs(goal - cur) < 0.00005) cur = goal; }
+          draw();
+          raf = visible ? requestAnimationFrame(tick) : 0;
+        };
+        const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } });
+        io.observe(root);
+        const onUser = () => stop();
+        const onScroll = () => { if (auto && Math.abs(target() - 0) > 0.002) stop(); };
+        window.addEventListener("wheel", onUser, { passive: true });
+        window.addEventListener("touchstart", onUser, { passive: true });
+        window.addEventListener("keydown", onUser);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        const ro = new ResizeObserver(() => layout()); ro.observe(stage);
+        layout(); cur = auto ? 0 : target(); draw(true);
+        root.setAttribute("data-ready", "true");
+        raf = requestAnimationFrame(tick);
+      };
+
+      let started = false;
+      const boot = () => { if (!started) { started = true; startEngine(); } };
+      const timeout = window.setTimeout(boot, 2500);
+      if (document.fonts) {
+        Promise.all([document.fonts.load("400 100px Anton"), document.fonts.load("700 13px 'Inter Tight'")])
+          .catch(() => undefined).then(() => { window.clearTimeout(timeout); boot(); });
+      } else { window.clearTimeout(timeout); boot(); }
+    })();
+
+    /* 2. Visara Multimodal Chatbot & Supabase Session Persistence */
+    const API_BASE = window.location.origin;
+    const SESSION_KEY = "visara_session_id";
+    let sessionId = localStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = "sess-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(SESSION_KEY, sessionId);
+    }
+
+    const promptWrapper = document.getElementById("prompt-wrapper");
+    const placeholderBtn = document.getElementById("prompt-placeholder-btn");
+    const textarea = document.getElementById("prompt-textarea");
+    const actionBtn = document.getElementById("action-circle-btn");
+    const iconMic = document.getElementById("icon-mic");
+    const iconArrow = document.getElementById("icon-arrow");
+    const iconStop = document.getElementById("icon-stop");
+    const plusBtn = document.getElementById("plus-attach-btn");
+    const fileInput = document.getElementById("hidden-file-input");
+    const attachDrawer = document.getElementById("attachment-drawer");
+    const attachTray = document.getElementById("attachment-tray");
+    const effortBtn = document.getElementById("effort-pill-btn");
+    const effortLabel = document.getElementById("effort-label");
+    const modelPillBtn = document.getElementById("model-pill-btn");
+    const modelDropdown = document.getElementById("model-dropdown");
+    const modelLabel = document.getElementById("model-label");
+    const chatThread = document.getElementById("chat-thread");
+
+    const responseModes = ["Auto", "Detailed", "Concise", "Visual OCR"];
+    let modeIdx = 0; // Default to Auto!
+    let selectedModelId = "nvidia/nemotron-3.5-super-vl:free";
+    let attachments = [];
+    let isRecording = false;
+    let recognition = null;
+    let vizInterval = null;
+
+    function updateEffortUI() {
+      const mode = responseModes[modeIdx];
+      effortLabel.textContent = mode;
+      const sparkle = document.getElementById("auto-sparkle");
+      const bar1 = document.getElementById("bar-1");
+      const bar2 = document.getElementById("bar-2");
+      const bar3 = document.getElementById("bar-3");
+      if (mode === "Auto") {
+        if (sparkle) sparkle.style.display = "inline";
+        if (bar1) bar1.style.display = "none";
+        if (bar2) bar2.style.display = "none";
+        if (bar3) bar3.style.display = "none";
+        effortLabel.style.color = "#f1f5f9";
+      } else {
+        if (sparkle) sparkle.style.display = "none";
+        if (bar1) bar1.style.display = "inline";
+        if (bar2) bar2.style.display = "inline";
+        if (bar3) bar3.style.display = "inline";
+        effortLabel.style.color = "";
+        if (bar1) bar1.setAttribute("opacity", "1");
+        if (bar2) bar2.setAttribute("opacity", mode === "Detailed" || mode === "Visual OCR" ? "1" : "0.3");
+        if (bar3) bar3.setAttribute("opacity", mode === "Detailed" ? "1" : "0.3");
+      }
+    }
+
+    function updateActionIcons() {
+      const hasContent = textarea.value.trim().length > 0 || attachments.length > 0;
+      iconMic.style.display = (!isRecording && !hasContent) ? "block" : "none";
+      iconArrow.style.display = (!isRecording && hasContent) ? "block" : "none";
+      iconStop.style.display = isRecording ? "block" : "none";
+      actionBtn.setAttribute("aria-label", isRecording ? "Stop recording" : hasContent ? "Send prompt" : "Use voice input");
+    }
+
+    function expandInput() {
+      promptWrapper.classList.add("expanded");
+      setTimeout(() => textarea.focus(), 60);
+    }
+
+    placeholderBtn.addEventListener("click", expandInput);
+
+    document.addEventListener("click", (e) => {
+      if (!promptWrapper.contains(e.target) && textarea.value.trim() === "" && attachments.length === 0 && !isRecording) {
+        promptWrapper.classList.remove("expanded");
+      }
+    });
+
+    textarea.addEventListener("input", updateActionIcons);
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitQuery();
+      }
+      if (e.key === "Escape" && textarea.value.trim() === "" && attachments.length === 0) {
+        promptWrapper.classList.remove("expanded");
+      }
+    });
+
+    effortBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      modeIdx = (modeIdx + 1) % responseModes.length;
+      updateEffortUI();
+      if (window.VisaraAudio) VisaraAudio.playSfx('click');
+    });
+
+    updateEffortUI();
+    updateActionIcons();
+
+    modelPillBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      modelDropdown.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".model-option").forEach((opt) => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".model-option").forEach((o) => o.classList.remove("active"));
+        opt.classList.add("active");
+        selectedModelId = opt.dataset.id;
+        modelLabel.textContent = opt.dataset.label;
+        const pillOrb = document.getElementById("pill-orb-canvas");
+        if (pillOrb) pillOrb.dataset.orbModel = selectedModelId;
+        modelDropdown.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("click", () => {
+      modelDropdown.classList.remove("open");
+    });
+
+    plusBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length === 0) return;
+      expandInput();
+
+      const pWrap = document.getElementById("upload-progress-wrap");
+      const pFill = document.getElementById("upload-progress-fill");
+      const pText = document.getElementById("upload-progress-text");
+      pWrap.style.display = "block";
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const isImg = file.type.startsWith("image/");
+        const url = isImg ? URL.createObjectURL(file) : null;
+        const id = `${file.name}-${Date.now()}-${i}`;
+        attachments.push({ id, file, url, name: file.name, isImg });
+        renderAttachments();
+
+        pFill.style.width = `${Math.round(((i + 0.3) / files.length) * 100)}%`;
+        pText.textContent = `Indexing ${file.name} into CLIP ViT-B/32 & Supabase...`;
+
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const resp = await fetch(`${API_BASE}/api/v1/documents/upload`, { method: "POST", body: formData });
+          const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
+          if (data.job_id) {
+            await pollJob(data.job_id, file.name, pText, pFill);
+          }
+        } catch (err) {
+          pText.textContent = `Upload failed for ${file.name}`;
+        }
+      }
+
+      pFill.style.width = "100%";
+      pText.textContent = "All pages vectorized and synced to Supabase.";
+      setTimeout(() => { pWrap.style.display = "none"; }, 2800);
+      loadIndexedDocs();
+      updateActionIcons();
+    });
+
+    async function pollJob(jobId, filename, pText, pFill) {
+      for (let a = 0; a < 300; a++) {
+        await new Promise((r) => setTimeout(r, 900));
+        try {
+          const resp = await fetch(`${API_BASE}/api/v1/documents/jobs/${jobId}`);
+          const job = await resp.json();
+          if (job.percent && pFill) {
+            pFill.style.width = `${job.percent}%`;
+          }
+          if (job.stage && job.total_pages) {
+            pText.textContent = `${job.stage.toUpperCase()} ${filename}: ${job.current_page || 0}/${job.total_pages} pages (${job.percent || 0}%)`;
+          }
+          if (job.status === "completed") {
+            if (pFill) pFill.style.width = "100%";
+            pText.textContent = `Indexed ${filename} (${job.pages_indexed} pages)`;
+            return true;
+          } else if (job.status === "failed") {
+            pText.textContent = `Indexing failed: ${job.error || "Unknown error"}`;
+            return false;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function renderAttachments() {
+      if (attachments.length > 0) attachDrawer.classList.add("visible");
+      else attachDrawer.classList.remove("visible");
+      attachTray.innerHTML = "";
+      attachments.forEach((att) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "attach-thumb";
+        btn.title = att.name;
+        btn.innerHTML = att.isImg
+          ? `<img src="${att.url}" alt="${att.name}" /><span class="attach-remove">x</span>`
+          : `<span>PDF</span><span class="attach-remove">x</span>`;
+        btn.querySelector(".attach-remove").onclick = (ev) => {
+          ev.stopPropagation();
+          if (att.url) URL.revokeObjectURL(att.url);
+          attachments = attachments.filter((a) => a.id !== att.id);
+          renderAttachments();
+          updateActionIcons();
+        };
+        attachTray.appendChild(btn);
+      });
+    }
+
+    actionBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const hasContent = textarea.value.trim().length > 0 || attachments.length > 0;
+      if (isRecording) stopVoice();
+      else if (hasContent) submitQuery();
+      else startVoice();
+    });
+
+    function startVoice() {
+      expandInput();
+      isRecording = true;
+      promptWrapper.classList.add("recording");
+      updateActionIcons();
+
+      const bars = document.querySelectorAll(".audio-bar");
+      vizInterval = setInterval(() => {
+        bars.forEach((b) => { b.style.height = (Math.random() * 20 + 5) + "px"; });
+      }, 90);
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (ev) => {
+          let txt = "";
+          for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+          textarea.value = txt;
+          updateActionIcons();
+        };
+        recognition.onend = () => stopVoice();
+        recognition.start();
+      }
+    }
+
+    function stopVoice() {
+      isRecording = false;
+      promptWrapper.classList.remove("recording");
+      if (vizInterval) { clearInterval(vizInterval); vizInterval = null; }
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      updateActionIcons();
+    }
+
+    /* 3. 21st.dev 3D Dotted Thinking Orb Engine */
+    const ORB_LABELS = ["Thinking", "Searching", "Analyzing", "Composing"];
+    const ORB_DOTS = (() => {
+      let a = 7;
+      const rand = () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const out = [];
+      const RINGS = 16, TAU = Math.PI * 2;
+      for (let k = 0; k < RINGS; k++) {
+        const y = 1 - ((k + 0.5) / RINGS) * 2;
+        const r = Math.sqrt(1 - y * y);
+        const m = Math.max(4, Math.round(30 * r));
+        for (let j = 0; j < m; j++) {
+          const ang = (j / m) * TAU + k * 0.35;
+          out.push({ x: Math.cos(ang) * r, y, z: Math.sin(ang) * r, u: (1 - y) / 2, seed: rand() * 6.283 });
+        }
+      }
+      return out;
+    })();
+    const ORB_COLORS = (() => {
+      const out = [], GS = 24, AS = 48;
+      for (let gi = 0; gi <= GS; gi++) {
+        const g = gi / GS;
+        const r = Math.round(235 + (52 - 235) * g);
+        const gg = Math.round(235 + (211 - 235) * g);
+        const b = Math.round(235 + (153 - 235) * g);
+        for (let ai = 0; ai <= AS; ai++) out.push(`rgba(${r},${gg},${b},${(ai / AS).toFixed(3)})`);
+      }
+      return out;
+    })();
+
+    function createThinkingOrb(container) {
+      container.innerHTML = `
+        <div class="mo-orb-wrap">
+          <canvas class="mo-orb-canvas"></canvas>
+          <div class="mo-status"><span>${ORB_LABELS[0]}</span><span class="mo-dots"><i></i><i></i><i></i></span></div>
+        </div>`;
+      const canvas = container.querySelector(".mo-orb-canvas");
+      const statusEl = container.querySelector(".mo-status");
+      const ctx = canvas.getContext("2d");
+      const SIZE = 150, ORB_R = 48, C0 = SIZE / 2, TAU = Math.PI * 2;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = SIZE * dpr;
+      canvas.height = SIZE * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const N = ORB_DOTS.length;
+      const lit = new Float32Array(N);
+      const SX = new Float32Array(N), SY = new Float32Array(N), SR = new Float32Array(N), SD = new Float32Array(N);
+      const SC = new Int16Array(N);
+      const pw = [1, 0, 0, 0];
+      let prog = 0, rot = 0, time = 0, sweep = 0, gain = 1, floor = 0, spin = 0.9;
+      let dead = false, resolving = false, raf = 0, last = performance.now();
+      const CP = Math.cos(0.35), SP = Math.sin(0.35);
+
+      let lblIdx = 0;
+      const lblTimer = setInterval(() => {
+        if (dead || resolving) return;
+        lblIdx = (lblIdx + 1) % ORB_LABELS.length;
+        prog = lblIdx % 4;
+        statusEl.innerHTML = `<span>${ORB_LABELS[lblIdx]}</span><span class="mo-dots"><i></i><i></i><i></i></span>`;
+      }, 1150);
+
+      const frame = (now) => {
+        if (dead) return;
+        const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+        last = now;
+        time += dt;
+        rot += spin * dt;
+        if (resolving) {
+          sweep = Math.min(1, sweep + dt * 2.2);
+          gain = Math.max(0, gain - dt * 2.2);
+          floor = Math.min(0.95, floor + dt * 2.1);
+          spin = Math.max(0.25, spin - dt * 1.2);
+        }
+        const yaw = rot, cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const stepW = dt / 0.35;
+        for (let q = 0; q < 4; q++) {
+          const d = (q === prog ? 1 : 0) - pw[q];
+          pw[q] += Math.abs(d) <= stepW ? d : d > 0 ? stepW : -stepW;
+        }
+        const decay = Math.exp(-dt / 0.5);
+        const h0 = (time * 300) % N, h3 = (time * 480) % N;
+        const a1 = time * 0.8, b1 = Math.sin(time * 0.5) * 0.9;
+        const f1x = Math.cos(b1) * Math.cos(a1), f1y = Math.sin(b1), f1z = Math.cos(b1) * Math.sin(a1);
+        const a2 = time * 0.55 + 2.1, b2 = Math.cos(time * 0.42) * 0.9;
+        const f2x = Math.cos(b2) * Math.cos(a2), f2y = Math.sin(b2), f2z = Math.cos(b2) * Math.sin(a2);
+        const lat = Math.sin(time * 2.2);
+
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        for (let n = 0; n < N; n++) {
+          const d = ORB_DOTS[n];
+          let pulse = 0;
+          if (pw[0] > 0.001) {
+            let dd = Math.abs(n - h0); if (dd > N - dd) dd = N - dd;
+            const v = Math.max(0, 1 - dd / 16); pulse = Math.max(pulse, v * v * pw[0]);
+          }
+          if (pw[1] > 0.001) {
+            const v1 = Math.max(0, (d.x * f1x + d.y * f1y + d.z * f1z - 0.72) / 0.28);
+            const v2 = Math.max(0, (d.x * f2x + d.y * f2y + d.z * f2z - 0.72) / 0.28);
+            const v = Math.max(v1, v2); pulse = Math.max(pulse, v * v * pw[1]);
+          }
+          if (pw[2] > 0.001) {
+            const e = d.y - lat; const v = Math.max(0, 1 - (e * e) / 0.02);
+            pulse = Math.max(pulse, v * v * pw[2]);
+          }
+          if (pw[3] > 0.001) {
+            let dd = Math.abs(n - h3); if (dd > N - dd) dd = N - dd;
+            const v = Math.max(0, 1 - dd / 22); pulse = Math.max(pulse, v * v * pw[3]);
+          }
+          const l = Math.max(lit[n] * decay, pulse * gain);
+          lit[n] = l;
+
+          const x1 = d.x * cyw + d.z * syw, z1 = -d.x * syw + d.z * cyw;
+          const y2 = d.y * CP - z1 * SP, z2 = d.y * SP + z1 * CP;
+          const f = 2.8 / (2.8 - z2), depth = (z2 + 1) / 2;
+          const ox = x1 * ORB_R * f, oy = -y2 * ORB_R * f;
+
+          const g = Math.min(1, Math.max(0, (sweep * 1.4 - d.u) / 0.4));
+          let a = 0.12 + 0.035 * Math.sin(d.seed + time * 1.6) * (1 - g) + 0.32 * depth * depth + 0.75 * l * (1 - g) + g * (0.55 + 0.4 * depth) + 2 * g * (1 - g);
+          a = Math.min(1, Math.max(a, floor * (0.7 + 0.3 * depth)));
+
+          SX[n] = C0 + ox; SY[n] = C0 + oy; SD[n] = depth;
+          SR[n] = 0.95 * (0.45 + 0.75 * depth) * f + 0.75 * l + g * 0.22;
+          const ai = Math.round(a * 48), gi = Math.round(g * 24);
+          SC[n] = ai <= 0 ? -1 : gi * 49 + ai;
+        }
+        for (let pass = 0; pass < 2; pass++) {
+          for (let n = 0; n < N; n++) {
+            const c = SC[n];
+            if (c < 0 || (SD[n] >= 0.5) !== (pass === 1)) continue;
+            ctx.fillStyle = ORB_COLORS[c];
+            ctx.beginPath();
+            ctx.arc(SX[n], SY[n], SR[n], 0, TAU);
+            ctx.fill();
+          }
+        }
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+
+      return {
+        resolve: () => new Promise((res) => {
+          resolving = true;
+          clearInterval(lblTimer);
+          statusEl.classList.add("done");
+          statusEl.textContent = "Done";
+          setTimeout(() => {
+            dead = true;
+            cancelAnimationFrame(raf);
+            res();
+          }, 480);
+        }),
+        destroy: () => {
+          dead = true;
+          clearInterval(lblTimer);
+          cancelAnimationFrame(raf);
+        }
+      };
+    }
+
+    let isSubmitting = false;
+
+    async function submitQuery() {
+      if (isSubmitting) return;
+      const query = textarea.value.trim();
+      if (!query) return;
+
+      isSubmitting = true;
+      actionBtn.disabled = true;
+      actionBtn.style.opacity = "0.5";
+      textarea.disabled = true;
+
+      chatThread.style.display = "flex";
+      appendMessage("user", query);
+      textarea.value = "";
+      attachments = [];
+      renderAttachments();
+      updateActionIcons();
+
+      const aiId = "ai-" + Date.now();
+      appendMessage("assistant", "", aiId);
+      const aiRow = document.getElementById(aiId);
+      aiRow.querySelector(".msg-bubble").classList.add("is-thinking");
+      const rowContent = aiRow.querySelector(".msg-content");
+      const orb = createThinkingOrb(rowContent);
+
+      const abortCtrl = new AbortController();
+      const timeoutTimer = setTimeout(() => abortCtrl.abort(), 48000);
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abortCtrl.signal,
+          body: JSON.stringify({
+            query: query,
+            top_k: 3,
+            workspace: "default",
+            stream: false,
+            session_id: sessionId,
+            user_id: "Md Ibrahim",
+            model: selectedModelId,
+            mode: responseModes[modeIdx]
+          })
+        });
+        clearTimeout(timeoutTimer);
+        const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
+        await orb.resolve();
+        if (resp.ok) {
+          updateAssistant(aiId, data.answer, data.citations || []);
+        } else {
+          updateAssistant(aiId, `${data.detail || "Please upload a PDF or image using the + button first."}`, []);
+        }
+      } catch (err) {
+        clearTimeout(timeoutTimer);
+        orb.destroy();
+        if (err.name === "AbortError") {
+          updateAssistant(aiId, "Request timed out after 48s. Visara Load Controller halted processing to protect system stability.", []);
+        } else {
+          updateAssistant(aiId, "Connection error to Visara backend. Please ensure the server is running.", []);
+        }
+      } finally {
+        isSubmitting = false;
+        actionBtn.disabled = false;
+        actionBtn.style.opacity = "";
+        textarea.disabled = false;
+        textarea.focus();
+        updateActionIcons();
+        pollLoadTelemetry();
+      }
+    }
+
+    function askSample(text) {
+      expandInput();
+      textarea.value = text;
+      updateActionIcons();
+      submitQuery();
+    }
+
+    function appendMessage(role, text, id = null, modelId = null) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+      if (id) row.id = id;
+      const usedModel = modelId || selectedModelId;
+      const avatarHtml = role === "assistant"
+        ? `<div class="msg-avatar"><canvas class="live-orb-canvas" width="34" height="34" style="width:34px;height:34px" data-orb-model="${usedModel}"></canvas></div>`
+        : `<div class="msg-avatar">U</div>`;
+      row.innerHTML = `
+        ${avatarHtml}
+        <div class="msg-bubble"><div class="msg-content">${text}</div></div>
+      `;
+      chatThread.appendChild(row);
+      if (role === "assistant" && window.LiveOrbManager) {
+        window.LiveOrbManager.register(row.querySelector(".live-orb-canvas"));
+      }
+      chatThread.scrollTop = chatThread.scrollHeight;
+    }
+
+    let currentZoom = 1.0;
+    let panX = 0, panY = 0;
+    let isPanning = false, startPanX = 0, startPanY = 0;
+    let activeModalChunk = null;
+    let compareMode = false;
+    let allFilmstripPages = [];
+    let filmstripOpen = false;
+
+    function updateZoomTransform() {
+      const badge = document.getElementById("zoom-badge");
+      if (badge) badge.textContent = Math.round(currentZoom * 100) + "%";
+      const img = document.getElementById("modal-evidence-img");
+      if (img) img.style.transform = `scale(${currentZoom}) translate(${panX}px, ${panY}px)`;
+    }
+    function applyZoom(delta) {
+      currentZoom = Math.max(0.5, Math.min(4.0, currentZoom + delta));
+      updateZoomTransform();
+    }
+    function setZoom(val) {
+      currentZoom = val;
+      updateZoomTransform();
+    }
+    function resetZoom() {
+      currentZoom = 1.0;
+      panX = 0;
+      panY = 0;
+      updateZoomTransform();
+    }
+
+    // Pan drag on zoom frame
+    (function initPanZoom() {
+      window.addEventListener("DOMContentLoaded", () => {
+        const frame = document.getElementById("zoom-frame");
+        if (!frame) return;
+        frame.addEventListener("mousedown", (e) => {
+          if (currentZoom <= 1.0) return;
+          isPanning = true;
+          startPanX = e.clientX - panX;
+          startPanY = e.clientY - panY;
+          frame.style.cursor = "grabbing";
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!isPanning) return;
+          panX = (e.clientX - startPanX);
+          panY = (e.clientY - startPanY);
+          updateZoomTransform();
+        });
+        window.addEventListener("mouseup", () => {
+          if (isPanning) {
+            isPanning = false;
+            frame.style.cursor = "grab";
+          }
+        });
+        frame.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.2 : -0.2;
+          applyZoom(delta);
+        }, { passive: false });
+      });
+    })();
+
+    function updateAssistant(id, text, citations) {
+      const row = document.getElementById(id);
+      if (!row) return;
+      const bubble = row.querySelector(".msg-bubble");
+      bubble.classList.remove("is-thinking");
+      const content = row.querySelector(".msg-content");
+      content.innerHTML = text
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n\n/g, "<br><br>")
+        .replace(/\n- /g, "<br>&bull; ");
+
+      if (citations && citations.length > 0) {
+        const tray = document.createElement("div");
+        tray.className = "citations-tray";
+        citations.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "citation-chip";
+          btn.innerHTML = `<span>Page ${c.page} · ${c.source} · ${c.score}%</span>`;
+          btn.onclick = () => openEvidenceModal(c, btn);
+          tray.appendChild(btn);
+        });
+        bubble.appendChild(tray);
+      }
+      LiquidGlassEngine.scan(row);
+      chatThread.scrollTop = chatThread.scrollHeight;
+    }
+
+    function quickExportFromChat(src, page, fmt) {
+      openEvidenceModal({ source: src, page: page, score: 99.0, image_url: `/api/v1/images/${src}_page_${String(page).padStart(4, '0')}.jpg` });
+      openExportDrawer(fmt);
+    }
+
+    function quickCompareFromChat(src, page) {
+      openEvidenceModal({ source: src, page: page, score: 99.0, image_url: `/api/v1/images/${src}_page_${String(page).padStart(4, '0')}.jpg` });
+      if (!compareMode) toggleCompareMode();
+    }
+
+    let lastEvidenceOrigin = null;
+    function openEvidenceModal(c, originBtn = null) {
+      activeModalChunk = c;
+      resetZoom();
+      closeExportDrawer();
+
+      // Ensure compare mode starts closed unless explicitly triggered
+      if (compareMode) {
+        const singleBody = document.getElementById("modal-single-body");
+        const compareBody = document.getElementById("modal-compare-body");
+        const toggleBtn = document.getElementById("modal-compare-toggle-btn");
+        singleBody.style.display = "flex";
+        compareBody.classList.remove("open");
+        toggleBtn.textContent = "Compare";
+        toggleBtn.style.borderColor = "";
+        toggleBtn.style.color = "";
+        compareMode = false;
+      }
+
+      document.getElementById("modal-doc-title").textContent = c.source || "Retrieved Visual Evidence";
+      document.getElementById("modal-doc-sub").textContent = `Page ${c.page} · Match: ${c.score}%`;
+      const img = document.getElementById("modal-evidence-img");
+      img.src = (c.image_url && c.image_url.startsWith("http")) ? c.image_url : `${API_BASE}${c.image_url}`;
+
+      const overlay = document.getElementById("evidence-modal");
+      const card = document.getElementById("evidence-modal-card");
+      const rect = originBtn ? originBtn.getBoundingClientRect() : {
+        top: window.innerHeight * 0.5, left: window.innerWidth * 0.5, width: 120, height: 36
+      };
+      lastEvidenceOrigin = rect;
+
+      const targetW = Math.min(window.innerWidth * 0.90, 840);
+      const targetH = Math.min(window.innerHeight * 0.86, 680);
+      const targetTop = (window.innerHeight - targetH) / 2;
+      const targetLeft = (window.innerWidth - targetW) / 2;
+
+      card.style.transition = "none";
+      card.style.top = rect.top + "px";
+      card.style.left = rect.left + "px";
+      card.style.width = rect.width + "px";
+      card.style.height = rect.height + "px";
+      card.style.borderRadius = "999px";
+      card.style.opacity = "0.6";
+      overlay.classList.add("active");
+
+      void card.offsetWidth;
+      const spring = "0.44s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+      card.style.transition = `top ${spring}, left ${spring}, width ${spring}, height ${spring}, border-radius ${spring}, opacity 0.25s ease`;
+      card.style.top = targetTop + "px";
+      card.style.left = targetLeft + "px";
+      card.style.width = targetW + "px";
+      card.style.height = targetH + "px";
+      card.style.borderRadius = "18px";
+      card.style.opacity = "1";
+    }
+
+    function closeEvidenceModal() {
+      const overlay = document.getElementById("evidence-modal");
+      const card = document.getElementById("evidence-modal-card");
+      const rect = lastEvidenceOrigin;
+      closeExportDrawer();
+      if (rect) {
+        const easeOut = "0.28s ease-out";
+        card.style.transition = `top ${easeOut}, left ${easeOut}, width ${easeOut}, height ${easeOut}, border-radius ${easeOut}, opacity 0.24s ease`;
+        card.style.top = rect.top + "px";
+        card.style.left = rect.left + "px";
+        card.style.width = rect.width + "px";
+        card.style.height = rect.height + "px";
+        card.style.borderRadius = "999px";
+        card.style.opacity = "0";
+        setTimeout(() => overlay.classList.remove("active"), 260);
+      } else {
+        overlay.classList.remove("active");
+      }
+    }
+    document.getElementById("evidence-modal").addEventListener("click", (e) => {
+      if (e.target.id === "evidence-modal") closeEvidenceModal();
+    });
+
+    /* ── 1-Click Diagram Exporter Methods ── */
+    async function openExportDrawer(fmt) {
+      if (!activeModalChunk) return;
+      const drawer = document.getElementById("export-drawer");
+      const codeBox = document.getElementById("export-code-box");
+      const title = document.getElementById("export-drawer-title");
+      drawer.classList.add("open");
+      title.textContent = `Exporting ${fmt.toUpperCase()} (Page ${activeModalChunk.page})...`;
+      codeBox.textContent = `// Contacting Visara Vision Engine for ${fmt.toUpperCase()} extraction...\n// Source: ${activeModalChunk.source} | Page: ${activeModalChunk.page}`;
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/export`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source: activeModalChunk.source,
+            page: activeModalChunk.page,
+            format: fmt
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          codeBox.textContent = data.code || "// No code generated.";
+          title.textContent = `Exported ${fmt.toUpperCase()} (Page ${activeModalChunk.page})`;
+          if (window.VisaraAudio) VisaraAudio.playSfx('chime');
+        } else {
+          codeBox.textContent = `// Export error: ${data.detail || "Failed to generate export"}`;
+        }
+      } catch (err) {
+        codeBox.textContent = `// Connection error to Visara export service.`;
+      }
+    }
+    function closeExportDrawer() {
+      const drawer = document.getElementById("export-drawer");
+      if (drawer) drawer.classList.remove("open");
+    }
+    async function copyExportCode() {
+      const code = document.getElementById("export-code-box").textContent;
+      await navigator.clipboard.writeText(code).catch(() => {});
+      const btn = document.getElementById("copy-export-btn");
+      btn.textContent = "Copied";
+      if (window.VisaraAudio) VisaraAudio.playSfx('click');
+      setTimeout(() => { btn.textContent = "Copy Code"; }, 2000);
+    }
+
+    /* ── Cross-Page Visual Comparator Methods ── */
+    async function toggleCompareMode() {
+      compareMode = !compareMode;
+      const singleBody = document.getElementById("modal-single-body");
+      const compareBody = document.getElementById("modal-compare-body");
+      const toggleBtn = document.getElementById("modal-compare-toggle-btn");
+
+      if (compareMode) {
+        singleBody.style.display = "none";
+        compareBody.classList.add("open");
+        toggleBtn.textContent = "Single View";
+        toggleBtn.style.borderColor = "rgba(255, 255, 255, 0.28)";
+        toggleBtn.style.color = "#f1f5f9";
+
+        // Setup Image A
+        document.getElementById("compare-title-a").textContent = `Page ${activeModalChunk.page} (${activeModalChunk.source})`;
+        document.getElementById("compare-img-a").src = document.getElementById("modal-evidence-img").src;
+
+        // Ensure filmstrip pages are loaded
+        if (allFilmstripPages.length === 0) {
+          try {
+            const resp = await fetch(`${API_BASE}/api/v1/workspaces/filmstrip`);
+            const data = await resp.json();
+            allFilmstripPages = data.pages || [];
+          } catch (e) {}
+        }
+
+        // Populate Select B
+        const selectB = document.getElementById("compare-page-select");
+        selectB.innerHTML = "";
+        allFilmstripPages.forEach((p, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = `Page ${p.page} - ${p.tag} (${p.source})`;
+          if (p.page !== activeModalChunk.page) opt.selected = true;
+          selectB.appendChild(opt);
+        });
+        updateCompareImageB();
+      } else {
+        singleBody.style.display = "flex";
+        compareBody.classList.remove("open");
+        toggleBtn.textContent = "Compare";
+        toggleBtn.style.borderColor = "";
+        toggleBtn.style.color = "";
+      }
+    }
+
+    function updateCompareImageB() {
+      const selectB = document.getElementById("compare-page-select");
+      const idx = parseInt(selectB.value || "0");
+      const target = allFilmstripPages[idx];
+      if (target) {
+        const imgB = document.getElementById("compare-img-b");
+        imgB.src = (target.image_url && target.image_url.startsWith("http")) ? target.image_url : `${API_BASE}${target.image_url}`;
+      }
+    }
+
+    async function runCompareDiff() {
+      if (!activeModalChunk) return;
+      const selectB = document.getElementById("compare-page-select");
+      const idx = parseInt(selectB.value || "0");
+      const targetB = allFilmstripPages[idx] || activeModalChunk;
+      const diffBox = document.getElementById("compare-diff-result");
+      diffBox.innerHTML = `<em>Analyzing visual differences between Page ${activeModalChunk.page} and Page ${targetB.page}...</em>`;
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/compare`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source_a: activeModalChunk.source,
+            page_a: activeModalChunk.page,
+            source_b: targetB.source,
+            page_b: targetB.page
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          diffBox.innerHTML = data.comparison
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n\n/g, "<br><br>")
+            .replace(/\n- /g, "<br>&bull; ");
+          if (window.VisaraAudio) VisaraAudio.playSfx('chime');
+        } else {
+          diffBox.textContent = `Comparison error: ${data.detail || "Unable to run visual diff"}`;
+        }
+      } catch (err) {
+        diffBox.textContent = `Connection error to Visara comparison engine.`;
+      }
+    }
+
+    /* ── Luxury Workspace Floating Dropdown Controls ── */
+    function toggleWorkspaceDropdown(e) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById("workspace-dropdown-wrap");
+      if (!wrap) return;
+      wrap.classList.toggle("open");
+      if (wrap.classList.contains("open")) {
+        pollLoadTelemetry();
+      }
+      if (window.VisaraAudio) VisaraAudio.playSfx('click');
+    }
+
+    function closeWorkspaceDropdown() {
+      const wrap = document.getElementById("workspace-dropdown-wrap");
+      if (wrap) wrap.classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("workspace-dropdown-wrap");
+      if (wrap && !wrap.contains(e.target)) {
+        wrap.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeWorkspaceDropdown();
+      }
+    });
+
+    async function openGlobalComparator() {
+      if (allFilmstripPages.length === 0) {
+        try {
+          const resp = await fetch(`${API_BASE}/api/v1/workspaces/filmstrip`);
+          const data = await resp.json();
+          allFilmstripPages = data.pages || [];
+        } catch (e) {}
+      }
+      if (allFilmstripPages.length > 0) {
+        const first = allFilmstripPages[0];
+        openEvidenceModal(first);
+        if (!compareMode) {
+          toggleCompareMode();
+        }
+      } else {
+        alert("Please upload or index documents first to compare diagram pages.");
+      }
+    }
+
+    async function pollLoadTelemetry() {
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/system/load`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const loadLabel = document.getElementById("load-label");
+        const loadPill = document.getElementById("global-load-pill");
+        const badge = document.getElementById("drawer-load-badge");
+        const fill = document.getElementById("drawer-load-fill");
+        const workers = document.getElementById("drawer-workers-text");
+
+        const text = `Load: ${data.status} (${data.active_workers}/${data.max_capacity})`;
+        if (loadLabel) loadLabel.textContent = text;
+        if (badge) {
+          badge.textContent = data.status;
+          badge.className = data.status === "Optimal" ? "status-badge-optimal" : "status-badge-optimal status-active";
+        }
+        if (fill) fill.style.width = `${data.load_percentage}%`;
+        if (workers) workers.textContent = `${data.active_workers} / ${data.max_capacity} Workers Active`;
+
+        if (loadPill) {
+          loadPill.className = `load-controller-pill status-${data.status.toLowerCase()}`;
+        }
+      } catch (e) {}
+    }
+    setInterval(pollLoadTelemetry, 4500);
+
+    /* ── Visual Landmark Filmstrip Carousel Methods ── */
+    async function toggleFilmstrip(forceState = null) {
+      filmstripOpen = (forceState !== null) ? forceState : !filmstripOpen;
+      const wrap = document.getElementById("filmstrip-wrap");
+      if (filmstripOpen) {
+        wrap.classList.add("open");
+        await loadFilmstrip();
+      } else {
+        wrap.classList.remove("open");
+      }
+    }
+
+    async function loadFilmstrip() {
+      const scroll = document.getElementById("filmstrip-scroll");
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/workspaces/filmstrip`);
+        const data = await resp.json();
+        allFilmstripPages = data.pages || [];
+        if (allFilmstripPages.length === 0) {
+          scroll.innerHTML = `<span style="font-size:11.5px;color:#94a3b8;padding:10px;">No indexed pages found. Upload a PDF first.</span>`;
+          return;
+        }
+        scroll.innerHTML = "";
+        allFilmstripPages.forEach((p) => {
+          const card = document.createElement("div");
+          card.className = "filmstrip-card";
+          const tagClass = p.tag === "Schematic" ? "tag-schematic" : p.tag === "Table" ? "tag-table" : p.tag === "Chart" ? "tag-chart" : p.tag === "Story Art" ? "tag-story" : "tag-blueprint";
+          const imgUrl = (p.image_url && p.image_url.startsWith("http")) ? p.image_url : `${API_BASE}${p.image_url}`;
+          const fallbackUrl = `${API_BASE}/api/v1/images/temp_pages/${encodeURIComponent(p.source)}/page_${String(p.page).padStart(4, '0')}.jpg`;
+          card.innerHTML = `
+            <img class="filmstrip-thumb" src="${imgUrl}" alt="Page ${p.page}" loading="lazy" onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}" />
+            <div class="filmstrip-info">
+              <div class="filmstrip-page">Page ${p.page}</div>
+              <span class="filmstrip-tag ${tagClass}">${p.tag}</span>
+            </div>
+          `;
+          card.onclick = () => {
+            openEvidenceModal({
+              source: p.source,
+              page: p.page,
+              score: 99.0,
+              image_url: p.image_url
+            }, card);
+          };
+          scroll.appendChild(card);
+        });
+      } catch (e) {
+        scroll.innerHTML = `<span style="font-size:11.5px;color:#f87171;padding:10px;">Failed to load filmstrip.</span>`;
+      }
+    }
+
+    async function loadIndexedDocs() {
+      const strip = document.getElementById("docs-strip");
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/workspaces/documents`);
+        const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
+        if (data.documents && data.documents.length > 0) {
+          strip.innerHTML = data.documents.map((d) =>
+            `<span class="doc-chip"><span class="dot"></span> ${d.source} (${d.pages}p) <button type="button" class="doc-chip-del" onclick="deleteSingleDoc('${d.source}')" title="Delete ${d.source}">✕</button></span>`
+          ).join("");
+        } else {
+          strip.innerHTML = `<span class="doc-chip">No documents indexed — click <strong>+</strong> to upload a PDF or diagram</span>`;
+        }
+      } catch (err) {
+        strip.innerHTML = `<span class="doc-chip">Backend offline</span>`;
+      }
+    }
+
+    async function deleteSingleDoc(source) {
+      if (!confirm(`Delete "${source}" from the knowledge base?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/workspaces/documents/${encodeURIComponent(source)}`, {
+          method: "DELETE"
+        });
+        if (resp.ok) {
+          await loadIndexedDocs();
+          if (typeof loadFilmstrip === "function") {
+            await loadFilmstrip();
+          }
+        } else {
+          alert(`Failed to delete document: HTTP ${resp.status}`);
+        }
+      } catch (e) {
+        alert(`Error deleting document: ${e.message}`);
+      }
+    }
+
+    async function clearChatHistory() {
+      try {
+        await fetch(`${API_BASE}/api/v1/chat/history?session_id=${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+      } catch (e) {}
+      chatThread.innerHTML = "";
+      chatThread.style.display = "none";
+      sessionId = "sess-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(SESSION_KEY, sessionId);
+    }
+
+    async function loadSupabaseChatHistory() {
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/chat/history?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
+        if (data.supabase_connected) {
+          document.getElementById("supabase-sync-label").textContent = "Multimodal Visual RAG · Supabase Cloud Connected · Md Ibrahim";
+        }
+        if (data.messages && data.messages.length > 0) {
+          chatThread.style.display = "flex";
+          data.messages.forEach((m, idx) => {
+            appendMessage("user", m.query);
+            const aiId = "hist-" + idx;
+            appendMessage("assistant", "", aiId, m.model_used || selectedModelId);
+            let cites = [];
+            try { cites = typeof m.citations === "string" ? JSON.parse(m.citations) : (m.citations || []); } catch (e) {}
+            updateAssistant(aiId, m.answer || "", cites);
+          });
+        }
+      } catch (err) {}
+    }
+
+    async function clearDocs() {
+      if (confirm("Delete all indexed documents and purge knowledge base?")) {
+        try {
+          await fetch(`${API_BASE}/api/v1/workspaces/clear`, { method: "DELETE" });
+          await loadIndexedDocs();
+          if (typeof loadFilmstrip === "function") {
+            await loadFilmstrip();
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    /* 4. Crisp Kinetic Character-Rise Headline (Zero Blur, 60fps) */
+    (function () {
+      const texts = ["Upload Diagrams.", "Ask Anything.", "Index 100 Pages.", "Inspect Stories.", "Visual Grounding."];
+      const wrap = document.querySelector(".liquid-morph-wrap");
+      if (!wrap) return;
+      let idx = 0;
+
+      function renderPhrase(phrase) {
+        wrap.innerHTML = "";
+        Array.from(phrase).forEach((ch, i) => {
+          const span = document.createElement("span");
+          span.className = "kinetic-char";
+          span.style.animationDelay = `${i * 24}ms`;
+          if (ch === " ") {
+            span.style.width = "0.24em";
+          } else {
+            span.textContent = ch;
+          }
+          wrap.appendChild(span);
+        });
+      }
+
+      renderPhrase(texts[0]);
+      setInterval(() => {
+        idx = (idx + 1) % texts.length;
+        renderPhrase(texts[idx]);
+      }, 2800);
+    })();
+
+    /* 5. Apple Tahoe Liquid Glass Engine (applied to all buttons & cards) */
+    const LiquidGlassEngine = (() => {
+      const isChromium = /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent);
+      let svgHost = null;
+      const filterCache = new Map();
+      const mapCache = new Map();
+      const sat = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+      function getHost() {
+        if (svgHost) return svgHost;
+        svgHost = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svgHost.setAttribute("aria-hidden", "true");
+        svgHost.style.cssText = "position:fixed;width:0;height:0;overflow:hidden;pointer-events:none;";
+        document.body.appendChild(svgHost);
+        return svgHost;
+      }
+
+      function buildMaps(w, h, r, dark) {
+        const key = `${w}x${h}r${r}${dark ? "d" : "l"}`;
+        if (mapCache.has(key)) return mapCache.get(key);
+        const bz = Math.max(4, Math.min(24, Math.min(w, h) / 2));
+        const hw = w / 2, hh = h / 2, rad = Math.min(r, hw, hh);
+
+        const sdf = (px, py) => {
+          const ax = Math.abs(px) - (hw - rad), ay = Math.abs(py) - (hh - rad);
+          const ox = Math.max(ax, 0), oy = Math.max(ay, 0);
+          const outD = Math.hypot(ox, oy);
+          const inD = Math.min(Math.max(ax, ay), 0);
+          const d = outD + inD - rad;
+          let nx = 0, ny = 0;
+          if (outD > 1e-4) { nx = (Math.sign(px) * ox) / outD; ny = (Math.sign(py) * oy) / outD; }
+          else if (ax > ay) nx = Math.sign(px) || 1;
+          else ny = Math.sign(py) || 1;
+          return { d, nx, ny };
+        };
+
+        const fc = document.createElement("canvas");
+        fc.width = w; fc.height = h;
+        const fctx = fc.getContext("2d");
+        const fimg = fctx.createImageData(w, h);
+
+        const pad = 2, bw = w + pad * 2, bh = h + pad * 2;
+        const oc = document.createElement("canvas");
+        oc.width = bw; oc.height = bh;
+        const octx = oc.getContext("2d");
+        const oimg = octx.createImageData(bw, bh);
+
+        const COS_SPREAD = Math.cos(1.08), COS_SIDE = Math.cos(0.98);
+        for (let j = 0; j < h; j++) {
+          const py = j + 0.5 - hh;
+          for (let i = 0; i < w; i++) {
+            const px = i + 0.5 - hw;
+            const { d, nx, ny } = sdf(px, py);
+            const o = (j * w + i) * 4;
+            if (d < -(bz + 2)) {
+              fimg.data[o] = 128; fimg.data[o + 1] = 128; fimg.data[o + 2] = 128; fimg.data[o + 3] = 255;
+            } else {
+              const cov = sat(0.5 - d);
+              const depth = sat(-d / bz);
+              const edge = 1 - sat(Math.sqrt(Math.max(0, (2 - depth) * depth)));
+              fimg.data[o] = Math.round(255 * (0.5 - nx * edge * 0.5));
+              fimg.data[o + 1] = Math.round(255 * (0.5 - ny * edge * 0.5));
+              fimg.data[o + 2] = 128;
+              fimg.data[o + 3] = Math.round(255 * cov);
+            }
+          }
+        }
+        fctx.putImageData(fimg, 0, 0);
+
+        for (let j = 0; j < bh; j++) {
+          const py = j + 0.5 - bh / 2;
+          for (let i = 0; i < bw; i++) {
+            const px = i + 0.5 - bw / 2;
+            const { d, nx, ny } = sdf(px, py);
+            if (d > pad + 2 || d < -6) continue;
+            const cov = sat(0.5 - d);
+            const dir = Math.pow(sat((Math.abs(ny) - COS_SPREAD) / (1 - COS_SPREAD)), 1.25);
+            const stroke = sat(d + 1.4) * cov;
+            let spec = dir * stroke;
+            spec = spec / (1 + 0.5 * (1 - spec));
+            const diff = dir * 0.16 * Math.pow(1 - sat(-d / 4.5), 2) * cov;
+            const hi = sat(spec * (dark ? 0.85 : 1) + diff * (dark ? 0.45 : 1));
+            const side = (sat((nx - COS_SIDE) / (1 - COS_SIDE)) + sat((-nx - COS_SIDE) / (1 - COS_SIDE))) * sat(d + 0.6) * sat(1 - d) * (dark ? 0.55 : 0.4);
+            const alpha = sat(hi + side * (1 - hi));
+            if (alpha <= 0.004) continue;
+            const o = (j * bw + i) * 4;
+            const lum = Math.round(255 * Math.min(1, hi / Math.max(alpha, 1e-4)));
+            oimg.data[o] = lum; oimg.data[o + 1] = lum; oimg.data[o + 2] = lum;
+            oimg.data[o + 3] = Math.round(255 * alpha);
+          }
+        }
+        octx.putImageData(oimg, 0, 0);
+
+        const res = { field: fc.toDataURL("image/png"), overlay: oc.toDataURL("image/png") };
+        if (mapCache.size > 48) mapCache.delete(mapCache.keys().next().value);
+        mapCache.set(key, res);
+        return res;
+      }
+
+      function ensureFilter(w, h, r, refraction, dark, fieldUrl) {
+        const fid = `lg-${w}x${h}r${r}f${refraction}${dark ? "d" : "l"}`;
+        if (filterCache.has(fid)) return fid;
+        const filter = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+        filter.setAttribute("id", fid);
+        filter.setAttribute("color-interpolation-filters", "sRGB");
+        const table = Array.from({ length: 17 }, (_, n) => {
+          const v = n / 16;
+          const t = dark ? v + 0.14 * Math.pow(1 - v, 3) - 0.18 * Math.pow(v, 3) : v + 0.18 * Math.pow(1 - v, 3);
+          return Math.max(0, Math.min(1, t)).toFixed(4);
+        }).join(" ");
+        filter.innerHTML =
+          `<feImage href="${fieldUrl}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="field"/>` +
+          `<feDisplacementMap in="SourceGraphic" in2="field" scale="${refraction * 2}" xChannelSelector="R" yChannelSelector="G" result="ref"/>` +
+          `<feComponentTransfer in="ref" result="tone"><feFuncR type="table" tableValues="${table}"/><feFuncG type="table" tableValues="${table}"/><feFuncB type="table" tableValues="${table}"/></feComponentTransfer>` +
+          `<feComposite in="tone" in2="field" operator="in"/>`;
+        getHost().appendChild(filter);
+        filterCache.set(fid, filter);
+        return fid;
+      }
+
+      function attach(el, { interactive = true, refraction = 14, dark = true } = {}) {
+        if (!el || el.dataset.liquidGlass) return;
+        el.dataset.liquidGlass = isChromium ? "refract" : "frost";
+        if (interactive) el.dataset.lgInteractive = "true";
+        if (getComputedStyle(el).position === "static") el.style.position = "relative";
+
+        const lens = document.createElement("span");
+        lens.className = "lg-lens";
+        const overlay = document.createElement("span");
+        overlay.className = "lg-overlay";
+        el.prepend(overlay);
+        el.prepend(lens);
+
+        let glow = null;
+        if (interactive) {
+          glow = document.createElement("span");
+          glow.className = "lg-glow";
+          el.prepend(glow);
+          el.addEventListener("pointermove", (e) => {
+            const rect = el.getBoundingClientRect();
+            el.style.setProperty("--lg-glow-x", `${(e.clientX - rect.left).toFixed(1)}px`);
+            el.style.setProperty("--lg-glow-y", `${(e.clientY - rect.top).toFixed(1)}px`);
+            el.style.setProperty("--lg-glow-size", `${Math.max(48, Math.min(180, Math.max(rect.width, rect.height) * 0.9)).toFixed(0)}px`);
+            el.style.setProperty("--lg-glow", "1");
+          });
+          el.addEventListener("pointerleave", () => el.style.setProperty("--lg-glow", "0"));
+        }
+
+        const update = () => {
+          const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+          if (w < 4 || h < 4) return;
+          const rRaw = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16;
+          const r = Math.round(Math.min(rRaw, w / 2, h / 2));
+          const maps = buildMaps(w, h, r, dark);
+          overlay.style.backgroundImage = `url(${maps.overlay})`;
+          const bf = "blur(18px) saturate(1.3)";
+          lens.style.backdropFilter = bf;
+          lens.style.webkitBackdropFilter = bf;
+        };
+
+        const ro = new ResizeObserver(() => requestAnimationFrame(update));
+        ro.observe(el);
+        update();
+      }
+
+      function scan(root = document) {
+        root.querySelectorAll(".hrh-cta-pill, .doc-chip, .doc-clear-btn, .citation-chip, .sample-pill, .pill-btn, .plus-attach-btn, .action-circle-btn, .modal-close")
+          .forEach((el) => attach(el, { interactive: true, refraction: 14, dark: !el.classList.contains("hrh-cta-pill") }));
+        root.querySelectorAll(".prompt-card, .msg-bubble:not(.is-thinking), .hrh-bio, .hrh-agents-dock")
+          .forEach((el) => attach(el, { interactive: false, refraction: 18, dark: !(el.classList.contains("hrh-bio") || el.classList.contains("hrh-agents-dock")) }));
+      }
+
+      return { attach, scan };
+    })();
+
+    /* 6. 21st.dev LiveOrb Agent Faces (Pointer-tracking gaze + blink per LLM) */
+    window.LiveOrbManager = (() => {
+      const PRESETS = {
+        "nvidia/nemotron-3.5-super-vl:free": { mode: "wash", colors: ["#7C6AF7", "#7DD3C7", "#E8B4D4"], eye: "#0C0C10" },
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": { mode: "solid", body: "#7C5CFF", eye: "#FAFAFA" },
+        "google/gemma-4-31b-it:free": { mode: "solid", body: "#F4F4F5", eye: "#09090B" },
+        "google/gemma-4-26b-a4b-it:free": { mode: "solid", body: "#F97316", eye: "#09090B" },
+        "inclusionai/ling-3.2-flash:free": { mode: "solid", body: "#38BDF8", eye: "#09090B" },
+      };
+
+      const orbs = new Set();
+      let pointerX = window.innerWidth / 2, pointerY = window.innerHeight / 2;
+      let pointerAt = -Infinity;
+      let glance = { x: 0, y: 0.08 }, nextGlance = 800;
+      let nextBlink = 2000, blinkAt = -10000;
+      let clock = 0, last = performance.now();
+
+      window.addEventListener("pointermove", (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        pointerAt = performance.now();
+      }, { passive: true });
+
+      function register(canvas) {
+        if (!canvas || orbs.has(canvas)) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssW = parseInt(canvas.style.width || canvas.width, 10) || 32;
+        canvas.width = cssW * dpr;
+        canvas.height = cssW * dpr;
+        canvas._orbState = { lx: 0, ly: 0.08, size: cssW, dpr };
+        orbs.add(canvas);
+      }
+
+      function drawOrb(canvas, now, dt, b) {
+        if (!canvas.isConnected) { orbs.delete(canvas); return; }
+        const st = canvas._orbState;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const rect = canvas.getBoundingClientRect();
+        if (rect.bottom < -40 || rect.top > window.innerHeight + 40) return;
+
+        const steering = now - pointerAt < 3000;
+        let gx = glance.x, gy = glance.y;
+        if (steering && rect.width > 0) {
+          const dx = (pointerX - (rect.left + rect.width / 2)) / Math.max(120, window.innerWidth * 0.25);
+          const dy = (rect.top + rect.height / 2 - pointerY) / Math.max(120, window.innerHeight * 0.25);
+          const len = Math.hypot(dx, dy);
+          gx = len > 1 ? dx / len : dx;
+          gy = len > 1 ? dy / len : dy;
+        }
+        const ease = steering ? 0.18 : 0.1;
+        st.lx += (gx - st.lx) * ease;
+        st.ly += (gy - st.ly) * ease;
+
+        const s = st.size, r = s * 0.46, cx = s / 2, cy = s / 2;
+        const preset = PRESETS[canvas.dataset.orbModel] || PRESETS["nvidia/nemotron-3.5-super-vl:free"];
+
+        ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+        ctx.clearRect(0, 0, s, s);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (preset.mode === "wash") {
+          const t = clock * 0.0008;
+          const grad = ctx.createLinearGradient(
+            cx - r * Math.cos(t), cy - r * Math.sin(t),
+            cx + r * Math.cos(t), cy + r * Math.sin(t)
+          );
+          grad.addColorStop(0, preset.colors[0]);
+          grad.addColorStop(0.5, preset.colors[1]);
+          grad.addColorStop(1, preset.colors[2]);
+          ctx.fillStyle = grad;
+        } else {
+          ctx.fillStyle = preset.body;
+        }
+        ctx.fillRect(0, 0, s, s);
+
+        // Two capsule eyes oriented by gaze (st.lx, st.ly) + blink (b)
+        const eyeW = Math.max(2, s * 0.12);
+        const eyeH = Math.max(eyeW, s * (0.28 - 0.22 * b));
+        const offX = st.lx * r * 0.42;
+        const offY = -st.ly * r * 0.36;
+        const sep = s * 0.145;
+
+        ctx.fillStyle = preset.eye;
+        const drawEye = (ex, ey) => {
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(ex - eyeW / 2, ey - eyeH / 2, eyeW, eyeH, eyeW / 2);
+          else ctx.rect(ex - eyeW / 2, ey - eyeH / 2, eyeW, eyeH);
+          ctx.fill();
+        };
+        drawEye(cx - sep + offX, cy - s * 0.03 + offY);
+        drawEye(cx + sep + offX, cy - s * 0.03 + offY);
+        ctx.restore();
+      }
+
+      function tick(now) {
+        const dt = Math.min(50, Math.max(0, now - last));
+        last = now;
+        clock += dt;
+
+        if (clock >= nextGlance) {
+          const back = Math.random() < 0.3;
+          glance.x = back ? 0 : (Math.random() * 2 - 1) * 0.75;
+          glance.y = back ? 0.08 : (Math.random() * 2 - 1) * 0.45;
+          nextGlance = clock + 1100 + Math.random() * 2000;
+        }
+        if (clock >= nextBlink) {
+          blinkAt = clock;
+          nextBlink = clock + 2200 + Math.random() * 3600;
+        }
+        const bt = (clock - blinkAt) / 1000;
+        let b = 0;
+        if (bt >= 0 && bt < 0.055) b = bt / 0.055;
+        else if (bt >= 0.055 && bt < 0.1) b = 1;
+        else if (bt >= 0.1 && bt < 0.18) b = 1 - (bt - 0.1) / 0.08;
+
+        orbs.forEach((c) => drawOrb(c, now, dt, b));
+        requestAnimationFrame(tick);
+      }
+
+      function scan() {
+        document.querySelectorAll("canvas.live-orb-canvas").forEach(register);
+      }
+      requestAnimationFrame(tick);
+      return { register, scan };
+    })();
+
+    function pickHeroAgent(modelId) {
+      const opt = Array.from(document.querySelectorAll(".model-option")).find((o) => o.dataset.id === modelId);
+      if (opt) opt.click();
+      document.getElementById("visara-chat")?.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => expandInput(), 450);
+    }
+
+    /* 7. 21st.dev WhisperText Scroll-Triggered Word Animation */
+    function initWhisperText(el, delayMs = 65) {
+      if (!el) return;
+      const words = el.textContent.trim().split(/\s+/);
+      el.textContent = "";
+      el.classList.add("whisper-wrap");
+      const spans = words.map((w, i) => {
+        const sp = document.createElement("span");
+        sp.className = "whisper-word";
+        sp.textContent = w;
+        sp.style.transitionDelay = `${i * delayMs}ms`;
+        el.appendChild(sp);
+        return sp;
+      });
+      const io = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          requestAnimationFrame(() => spans.forEach((s) => s.classList.add("in")));
+          io.disconnect();
+        }
+      }, { threshold: 0.15 });
+      io.observe(el);
+    }
+
+    /* 8. Premium Tactile UI Audio Engine (Web Audio API - Apple/Arc Studio Grade) */
+    const VisaraAudio = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      // Layered tactile glass-switch click (warm low-mid body + crisp crystalline transient)
+      function click() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+
+        // Layer 1: Warm damped body thock
+        const bodyOsc = c.createOscillator();
+        const bodyGain = c.createGain();
+        bodyOsc.type = "sine";
+        bodyOsc.frequency.setValueAtTime(340, now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(110, now + 0.032);
+        bodyGain.gain.setValueAtTime(0.001, now);
+        bodyGain.gain.linearRampToValueAtTime(0.20, now + 0.003);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+        bodyOsc.connect(bodyGain);
+        bodyGain.connect(c.destination);
+        bodyOsc.start(now);
+        bodyOsc.stop(now + 0.045);
+
+        // Layer 2: Crisp crystalline micro-tick
+        const tickOsc = c.createOscillator();
+        const tickGain = c.createGain();
+        tickOsc.type = "triangle";
+        tickOsc.frequency.setValueAtTime(1850, now);
+        tickOsc.frequency.exponentialRampToValueAtTime(720, now + 0.014);
+        tickGain.gain.setValueAtTime(0.001, now);
+        tickGain.gain.linearRampToValueAtTime(0.09, now + 0.002);
+        tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        tickOsc.connect(tickGain);
+        tickGain.connect(c.destination);
+        tickOsc.start(now);
+        tickOsc.stop(now + 0.02);
+      }
+
+      // Warm three-note harmonic glass chime for selecting LiveOrb Vision Agents
+      function agent() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const notes = [
+          { freq: 523.25, delay: 0, peak: 0.14 },
+          { freq: 659.25, delay: 0.028, peak: 0.11 },
+          { freq: 783.99, delay: 0.056, peak: 0.09 },
+        ];
+        notes.forEach(({ freq, delay, peak }) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = "sine";
+          const t0 = now + delay;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peak, t0 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.26);
+        });
+      }
+
+      // Lush airy glass swell for modal morph
+      function open() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        [
+          { f0: 360, f1: 640, type: "sine", peak: 0.14 },
+          { f0: 720, f1: 1280, type: "triangle", peak: 0.05 },
+        ].forEach(({ f0, f1, type, peak }) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.exponentialRampToValueAtTime(f1, now + 0.095);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        });
+      }
+
+      return { click, agent, open };
+    })();
+
+    // Global delegated tactile sound triggers
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".hrh-agent-btn, .model-option")) {
+        VisaraAudio.agent();
+      } else if (target.closest(".citation-chip")) {
+        VisaraAudio.open();
+      } else if (target.closest(".hrh-cta-pill, .pill-btn, .plus-attach-btn, .action-circle-btn, .sample-pill, .doc-clear-btn, .modal-close, .dropdown-trigger-btn, .dropdown-item-btn")) {
+        VisaraAudio.click();
+      }
+    }, { passive: true });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initWhisperText(document.getElementById("visara-whisper"), 22);
+      initWhisperText(document.querySelector(".hrh-bio"), 20);
+      loadIndexedDocs();
+      loadSupabaseChatHistory();
+      pollLoadTelemetry();
+      LiquidGlassEngine.scan();
+      window.LiveOrbManager.scan();
+      const obs = new MutationObserver(() => LiquidGlassEngine.scan());
+      obs.observe(document.getElementById("docs-strip"), { childList: true });
+      obs.observe(document.getElementById("chat-thread"), { childList: true, subtree: true });
+    });
+  </script>
+</body>
+</html>

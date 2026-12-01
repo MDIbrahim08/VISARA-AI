@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visara · Multimodal Visual Intelligence</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- ============================================================
+         LEFT HAMBURGER SIDEBAR (ChatGPT Style)
+         ============================================================ -->
+    <aside class="chatgpt-sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <button class="new-chat-btn" id="new-chat-btn">
+          <span>＋</span> New Chat
+        </button>
+        <button class="sidebar-toggle-btn" id="sidebar-close-btn" title="Collapse sidebar">✕</button>
+      </div>
+
+      <!-- Hamburger Upload Dropdown -->
+      <div class="upload-dropdown-container">
+        <button class="upload-trigger-btn" id="upload-menu-btn">
+          <span>📎 Upload Knowledge</span>
+          <span>▾</span>
+        </button>
+
+        <div class="upload-menu" id="upload-menu">
+          <div class="menu-item" onclick="triggerUpload('pdf')">
+            <div class="menu-icon">📄</div>
+            <div>
+              <div class="menu-title">Upload Technical PDF</div>
+              <div class="menu-desc">Manuals, papers, datasheets</div>
+            </div>
+          </div>
+          <div class="menu-item" onclick="triggerUpload('image')">
+            <div class="menu-icon">📐</div>
+            <div>
+              <div class="menu-title">Upload Diagram / Image</div>
+              <div class="menu-desc">PNG, JPG, CAD schematics</div>
+            </div>
+          </div>
+          <div class="menu-item" onclick="loadSampleDoc()">
+            <div class="menu-icon">🚀</div>
+            <div>
+              <div class="menu-title">Load Sample Manual</div>
+              <div class="menu-desc">Aerospace Propulsion PDF</div>
+            </div>
+          </div>
+        </div>
+
+        <input type="file" id="file-input" multiple accept=".pdf,.png,.jpg,.jpeg" style="display:none">
+      </div>
+
+      <!-- Upload Progress -->
+      <div class="sidebar-progress" id="upload-progress" style="display:none;">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-label" id="progress-label">Vectorizing...</div>
+      </div>
+
+      <!-- Active Documents -->
+      <div class="sidebar-section-title">
+        <span>ACTIVE DOCUMENTS</span>
+        <button class="clear-docs-btn" id="clear-docs-btn" title="Purge all documents">🗑️</button>
+      </div>
+      <div class="sidebar-doc-list" id="sidebar-doc-list">
+        <div class="empty-docs-sidebar">No documents uploaded.<br>Click "Upload Knowledge" above!</div>
+      </div>
+
+      <!-- Recent Chat History -->
+      <div class="sidebar-section-title" style="margin-top: 8px;">
+        <span>RECENT QUERIES</span>
+      </div>
+      <div class="sidebar-history-list" id="sidebar-history-list"></div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-bottom">
+        <div class="nav-links">
+          <a href="/" class="sub-tab-btn" style="text-decoration:none;">🏠 Home Showcase</a>
+          <button class="sub-tab-btn" onclick="openModal('training')">🧠 PyTorch Domain Training</button>
+          <button class="sub-tab-btn" onclick="openModal('telemetry')">📊 SaaS Observability</button>
+          <a href="/docs" target="_blank" class="sub-tab-btn" style="text-decoration:none;">⚡ FastAPI Swagger Docs</a>
+        </div>
+
+        <div class="user-badge">
+          <div class="user-avatar">MI</div>
+          <div>
+            <div class="user-name">Md Ibrahim</div>
+            <div class="user-role">CU23BCA0035A · Enterprise</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============================================================
+         MAIN CHAT AREA (ChatGPT Style)
+         ============================================================ -->
+    <main class="chatgpt-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button class="hamburger-btn" id="hamburger-btn" title="Toggle sidebar">☰</button>
+          <div class="header-title">
+            <span class="spark">✦</span>
+            <span class="title-text">Visara</span>
+            <span class="version-tag">Multimodal RAG</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="status-chip">
+            <span class="chip-dot"></span>
+            <span>NVIDIA Nemotron 3.5 Super VL</span>
+          </div>
+          <div class="status-chip supabase">
+            <span class="chip-dot blue"></span>
+            <span>Supabase Storage</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Conversation -->
+      <div class="chat-scroll-container" id="chat-container">
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-icon">✦</div>
+          <h1>What would you like to inspect?</h1>
+          <p>Upload technical manuals, circuit diagrams, or charts via the sidebar menu, then ask grounded visual questions.</p>
+
+          <div class="quick-prompts-grid">
+            <div class="quick-card" onclick="quickAsk('Explain the cryogenic cooling system in Figure 1')">
+              <div class="q-icon">❄️</div>
+              <div class="q-title">Cryogenic Cooling Loop</div>
+              <div class="q-desc">Inspect chamber temperatures and relief valve pressure limits</div>
+            </div>
+            <div class="quick-card" onclick="quickAsk('What are the pinouts for the STM32H7 flight MCU in Figure 2?')">
+              <div class="q-icon">⚡</div>
+              <div class="q-title">Avionics Microcontroller</div>
+              <div class="q-desc">Read SPI, I2C pin connections and voltage regulator specs</div>
+            </div>
+            <div class="quick-card" onclick="quickAsk('What is the turbopump cavitation limit in Figure 3?')">
+              <div class="q-icon">📈</div>
+              <div class="q-title">Operational Envelope Chart</div>
+              <div class="q-desc">Analyze pressure vs. mass flow rate safe operating limits</div>
+            </div>
+            <div class="quick-card" onclick="triggerUpload('pdf')">
+              <div class="q-icon">📎</div>
+              <div class="q-title">Upload Your Own PDF</div>
+              <div class="q-desc">Index a custom blueprint, schematic, or research paper</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-thread" id="chat-thread" style="display:none;"></div>
+      </div>
+
+      <!-- Floating Bottom Input Capsule -->
+      <div class="chat-input-wrapper">
+        <form class="chat-input-box" id="chat-form">
+          <button type="button" class="input-attach-btn" id="input-attach-btn" title="Upload PDF or Diagram">📎</button>
+          <textarea id="chat-textarea" rows="1" placeholder="Ask Visara anything about your visual documents..." autocomplete="off"></textarea>
+          <button type="submit" class="input-send-btn" id="send-btn" disabled>▲</button>
+        </form>
+        <div class="input-disclaimer">Visara verifies every response with grounded visual bounding box citations.</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: VISUAL EVIDENCE LIGHTBOX
+       ============================================================ -->
+  <div class="modal-overlay" id="evidence-modal">
+    <div class="modal-card evidence-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="icon">✦</span>
+          <div>
+            <h3 id="modal-doc-title">Retrieved Diagram Evidence</h3>
+            <div class="modal-subtitle" id="modal-doc-subtitle">Page 1 · Cosine Similarity: 96.4%</div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <span class="badge high" id="modal-match-badge">96.4% Relevance</span>
+          <button class="modal-close-btn" onclick="closeModal('evidence')">✕</button>
+        </div>
+      </div>
+      <div class="modal-body-evidence">
+        <div class="evidence-img-container">
+          <div class="modal-bounding-box">
+            <span class="box-tag" id="modal-box-tag">Visual Grounding Citation</span>
+          </div>
+          <img id="modal-evidence-img" src="" alt="Retrieved Evidence">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: PYTORCH DOMAIN ADAPTATION TRAINING
+       ============================================================ -->
+  <div class="modal-overlay" id="training-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="icon">🧠</span>
+          <div>
+            <h3>PyTorch Domain Adaptation Training</h3>
+            <div class="modal-subtitle">Residual MLP Projection Head · InfoNCE Contrastive Loss</div>
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('training')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="modal-train-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Domain Dataset</label>
+              <select id="m-train-ws" class="form-control">
+                <option value="Engineering Schematics">Engineering Schematics</option>
+                <option value="Medical Scans">Medical Scans</option>
+                <option value="Financial 10-K">Financial 10-K</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Epochs</label>
+              <input type="number" id="m-train-epochs" class="form-control" min="5" max="30" step="5" value="15">
+            </div>
+          </div>
+          <button type="submit" id="m-start-train-btn" class="primary-btn" style="margin-bottom: 14px;">🚀 Start Domain Fine-Tuning</button>
+        </form>
+
+        <div class="canvas-wrap">
+          <canvas id="lossCanvas" width="580" height="160"></canvas>
+        </div>
+
+        <div class="benchmark-row">
+          <div class="b-card">
+            <div class="b-num">84.4%</div>
+            <div class="b-txt">Recall@1 (+18.2%)</div>
+          </div>
+          <div class="b-card">
+            <div class="b-num">96.8%</div>
+            <div class="b-txt">Recall@3 (+12.4%)</div>
+          </div>
+          <div class="b-card">
+            <div class="b-num">0.896</div>
+            <div class="b-txt">MRR (+0.14)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: SAAS OBSERVABILITY & TELEMETRY
+       ============================================================ -->
+  <div class="modal-overlay" id="telemetry-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="icon">📊</span>
+          <div>
+            <h3>SaaS Observability & Latency Telemetry</h3>
+            <div class="modal-subtitle">Real-time CLIP Vector Search & Vision LLM Metrics</div>
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('telemetry')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="kpi-row">
+          <div class="kpi-tile">
+            <div class="kpi-val" id="kpi-total">0</div>
+            <div class="kpi-lbl">Queries</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-val" id="kpi-latency">0ms</div>
+            <div class="kpi-lbl">Avg Total</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-val" id="kpi-retrieval">0ms</div>
+            <div class="kpi-lbl">Vector Search</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-val" id="kpi-score">0%</div>
+            <div class="kpi-lbl">Avg Match</div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Query</th>
+                <th>Latency</th>
+                <th>Match</th>
+                <th>Model</th>
+              </tr>
+            </thead>
+            <tbody id="telemetry-tbody">
+              <tr><td colspan="4" style="text-align:center; color:#8b949e; padding:16px;">No queries logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
