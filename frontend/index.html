@@ -2284,7 +2284,9 @@
     })();
 
     /* 2. Visara Multimodal Chatbot & Supabase Session Persistence */
-    const API_BASE = window.location.origin;
+    const urlApiParam = new URLSearchParams(window.location.search).get("api");
+    if (urlApiParam) localStorage.setItem("visara_api_base", urlApiParam.replace(/\/$/, ""));
+    const API_BASE = localStorage.getItem("visara_api_base") || window.location.origin;
     const SESSION_KEY = "visara_session_id";
     let sessionId = localStorage.getItem(SESSION_KEY);
     if (!sessionId) {
