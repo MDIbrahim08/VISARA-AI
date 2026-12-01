@@ -166,6 +166,14 @@ function retrievePages(query, topK = 3) {
   return pool.slice(0, topK);
 }
 
+async function fetchImageAsBase64DataUrl(imageUrl) {
+  const resp = await fetch(imageUrl);
+  if (!resp.ok) throw new Error(`Image fetch failed (${resp.status})`);
+  const arrBuf = await resp.arrayBuffer();
+  const b64 = Buffer.from(arrBuf).toString("base64");
+  return `data:image/jpeg;base64,${b64}`;
+}
+
 async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   const primaryKey = getEnv("OPENROUTER_API_KEY");
   const gemmaKey = getEnv("OPENROUTER_API_KEY_GEMMA", primaryKey);
@@ -178,6 +186,10 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   const systemPrompt =
     "You are Visara, an expert multimodal AI assistant specialized in analyzing visual documents, engineering diagrams, scientific charts, and technical schematics. Always base answers strictly on the provided visual evidence, cite the exact page numbers, and never invent unseen details.";
 
+  const dataUrls = await Promise.all(
+    chunks.slice(0, 3).map((c) => fetchImageAsBase64DataUrl(c.image_url))
+  );
+
   const userContent = [
     {
       type: "text",
@@ -187,9 +199,9 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
         `User Question: ${query}\n\n` +
         `Analyze ONLY the exact page image(s) provided and answer with specific visual references.`,
     },
-    ...chunks.slice(0, 4).map((c) => ({
+    ...dataUrls.map((dataUrl) => ({
       type: "image_url",
-      image_url: { url: c.image_url },
+      image_url: { url: dataUrl },
     })),
   ];
 
@@ -201,6 +213,8 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
     ["nvidia/nemotron-3.5-super-vl:free", primaryKey],
     ["google/gemma-4-31b-it:free", gemmaKey],
     ["google/gemma-4-26b-a4b-it:free", gemmaKey],
+    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", primaryKey],
+    ["inclusionai/ling-3.2-flash:free", primaryKey],
   ]) {
     if (!attempts.some(([am]) => am === m)) attempts.push([m, k]);
   }
@@ -374,3 +388,4 @@ export default async (req) => {
 
   return jsonResp({ detail: `Route ${method} ${path} not available in cloud serverless mode.` }, 404);
 };
+
