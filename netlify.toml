@@ -1,5 +1,16 @@
 [build]
   publish = "frontend"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/visara-api"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/visara-api"
+  status = 200
 
 [[redirects]]
   from = "/*"
