@@ -1664,7 +1664,7 @@
         </div>
 
         <div id="hrh-count" class="hrh-count">
-          <span class="hrh-fade" style="display: block;">( 6 visual modules )</span>
+          <span class="hrh-fade" style="display: block;">( 6 visual modules · Made by Md Ibrahim · Verified )</span>
         </div>
 
         <div id="hrh-grid" class="hrh-grid"></div>
@@ -1713,7 +1713,7 @@
         <div class="chat-top-bar">
           <div class="chat-eyebrow" style="margin:0;">
             <span class="sync-dot" id="supabase-sync-dot"></span>
-            <span id="supabase-sync-label">Visara · Multimodal Visual RAG · Md Ibrahim</span>
+            <span id="supabase-sync-label">Visara · Made by Md Ibrahim · Verified</span>
           </div>
           <div class="chat-top-actions">
             <span class="load-controller-pill" id="global-load-pill" title="Visara Load Controller & Crash Guard">
@@ -1775,7 +1775,8 @@
                 <div class="dropdown-divider"></div>
 
                 <div class="dropdown-footer">
-                  Visara Multimodal Visual Intelligence
+                  Visara Multimodal Visual Intelligence<br/>
+                  <span style="color:#94a3b8;font-weight:600;">Made by Md Ibrahim · Verified (CU23BCA0035A)</span>
                 </div>
               </div>
             </div>
@@ -3299,7 +3300,7 @@
         const resp = await fetch(`${API_BASE}/api/v1/chat/history?session_id=${encodeURIComponent(sessionId)}`);
         const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
         if (data.supabase_connected) {
-          document.getElementById("supabase-sync-label").textContent = "Multimodal Visual RAG · Supabase Cloud Connected · Md Ibrahim";
+          document.getElementById("supabase-sync-label").textContent = "Supabase Cloud Connected · Made by Md Ibrahim · Verified";
         }
         if (data.messages && data.messages.length > 0) {
           chatThread.style.display = "flex";
