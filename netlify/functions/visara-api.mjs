@@ -179,7 +179,7 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   const gemmaKey = getEnv("OPENROUTER_API_KEY_GEMMA", primaryKey).trim();
   const perplexityKey = getEnv("OPENROUTER_API_KEY_PERPLEXITY", primaryKey).trim();
   const heygenKey = getEnv("OPENROUTER_API_KEY_HEYGEN", primaryKey).trim();
-  const baseUrl = getEnv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").trim().replace(/\/$/, "");
+  const baseUrl = "https://openrouter.ai/api/v1";
 
   const citationsText = chunks
     .map((c) => `- Page ${c.page} of ${c.total_pages} in '${c.source}' (Match: ${c.score}%)`)
@@ -208,7 +208,11 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   ];
 
   const attempts = [];
-  if (requestedModel) {
+  if (requestedModel === "perplexity-vision") {
+    attempts.push(["nvidia/nemotron-3.5-super-vl:free", perplexityKey]);
+  } else if (requestedModel === "heygen-vision") {
+    attempts.push(["google/gemma-4-31b-it:free", heygenKey]);
+  } else if (requestedModel) {
     attempts.push([requestedModel, requestedModel.toLowerCase().includes("gemma") ? gemmaKey : primaryKey]);
   }
   for (const [m, k] of [
