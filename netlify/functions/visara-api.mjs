@@ -191,7 +191,7 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
     "You are Visara, an expert multimodal AI assistant specialized in analyzing visual documents, engineering diagrams, scientific charts, and technical schematics. Always base answers strictly on the provided visual evidence, cite the exact page numbers, and never invent unseen details.";
 
   const dataUrls = await Promise.all(
-    chunks.slice(0, 3).map((c) => fetchImageAsBase64DataUrl(c.image_url))
+    chunks.slice(0, 2).map((c) => fetchImageAsBase64DataUrl(c.image_url))
   );
 
   const userContent = [
@@ -216,7 +216,6 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   for (const [m, k] of [
     ["nvidia/nemotron-3.5-super-vl:free", primaryKey],
     ["google/gemma-4-31b-it:free", gemmaKey],
-    ["google/gemma-4-26b-a4b-it:free", gemmaKey],
     ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", primaryKey],
   ]) {
     if (!attempts.some(([am]) => am === m)) attempts.push([m, k]);
