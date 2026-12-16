@@ -218,7 +218,6 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
     ["google/gemma-4-31b-it:free", gemmaKey],
     ["google/gemma-4-26b-a4b-it:free", gemmaKey],
     ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", primaryKey],
-    ["inclusionai/ling-3.2-flash:free", primaryKey],
   ]) {
     if (!attempts.some(([am]) => am === m)) attempts.push([m, k]);
   }

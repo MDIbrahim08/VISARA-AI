@@ -125,8 +125,7 @@ def query_vision_llm(query: str, chunks: list[dict], stream: bool = True, model:
         ("nvidia/nemotron-3.5-super-vl:free", OPENROUTER_API_KEY),
         ("google/gemma-4-31b-it:free", OPENROUTER_API_KEY_GEMMA),
         ("google/gemma-4-26b-a4b-it:free", OPENROUTER_API_KEY_GEMMA),
-        ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", OPENROUTER_API_KEY),
-        ("inclusionai/ling-3.2-flash:free", OPENROUTER_API_KEY)
+        ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", OPENROUTER_API_KEY)
     ]:
         if all(m != fb_model for m, _ in attempts):
             attempts.append((fb_model, fb_key))
