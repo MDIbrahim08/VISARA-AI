@@ -326,6 +326,22 @@ async def chat_endpoint(payload: ChatRequest):
     _active_load += 1
     try:
         start_time = time.time()
+        q_clean = re.sub(r"[^a-z0-9\s]", "", payload.query.lower()).strip()
+        if re.fullmatch(r"(hi|hii+|hello|hey|heyy+|good\s*(morning|afternoon|evening)|how\s*are\s*you|whats\s*up|sup|yo|namaste|thanks|thank\s*you|ok|okay|cool|nice|who\s*are\s*you|help)", q_clean):
+            reply = (
+                "You're very welcome! Feel free to ask anything else about your diagrams, schematics, or uploaded PDFs."
+                if q_clean.startswith("thank")
+                else "Hello! I'm **Visara**, your visual document assistant. Ask me about any indexed diagram, compare pages, or click **+** to upload a new PDF.\n\nWhat would you like to explore today?"
+            )
+            return {
+                "answer": reply,
+                "citations": [],
+                "retrieval_ms": 0.0,
+                "generation_ms": 0.0,
+                "total_ms": round((time.time() - start_time) * 1000, 2),
+                "model_used": payload.model or VISION_MODEL,
+            }
+
         chunks = retrieve_visual_chunks(payload.query, collection, top_k=payload.top_k)
         retrieval_ms = round((time.time() - start_time) * 1000, 2)
 

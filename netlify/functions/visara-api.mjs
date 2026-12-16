@@ -385,6 +385,28 @@ export default async (req) => {
     if (!query) return jsonResp({ detail: "Query cannot be empty." }, 400);
 
     const t0 = Date.now();
+    const qClean = query.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
+    const isGreeting = /^(hi|hii+|hello|hey|heyy+|good\s*(morning|afternoon|evening)|how\s*are\s*you|whats\s*up|sup|yo|namaste|thanks|thank\s*you|ok|okay|cool|nice|who\s*are\s*you|help)$/.test(qClean);
+    if (isGreeting) {
+      const customNames = Array.isArray(body.custom_chunks) && body.custom_chunks.length > 0
+        ? [...new Set(body.custom_chunks.map((c) => c.source))].join(", ")
+        : "";
+      const loadedNote = customNames
+        ? `I see you have **${customNames}** ready.`
+        : `I currently have **AeroSpace_Propulsion_Technical_Manual** (3 pages) and **The_Clockwork_Owl_Story** (3 pages) loaded, or you can click **+** to upload your own PDF.`;
+      const reply = /^(thanks|thank\s*you)/.test(qClean)
+        ? "You're very welcome! Feel free to ask anything else about your diagrams, schematics, or uploaded PDFs."
+        : `Hello! I'm **Visara**, your visual document assistant. ${loadedNote}\n\nWhat would you like to explore or summarize today?`;
+      return jsonResp({
+        answer: reply,
+        citations: [],
+        retrieval_ms: 0,
+        generation_ms: 0,
+        total_ms: Date.now() - t0,
+        model_used: body.model || "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      });
+    }
+
     const customChunks = Array.isArray(body.custom_chunks) && body.custom_chunks.length > 0 ? body.custom_chunks : null;
     const chunks = customChunks || retrievePages(query, body.top_k || 3);
     const retrievalMs = Date.now() - t0;
