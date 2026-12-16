@@ -2744,6 +2744,7 @@
 
       try {
         const customChunks = getMatchingCustomChunks(query);
+        const excludedSources = JSON.parse(localStorage.getItem("visara_deleted_samples") || "[]");
         const resp = await fetch(`${API_BASE}/api/v1/chat/completions`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2757,6 +2758,7 @@
             user_id: "Md Ibrahim",
             model: selectedModelId,
             mode: responseModes[modeIdx],
+            excluded_sources: excludedSources,
             ...(customChunks.length ? { custom_chunks: customChunks } : {})
           })
         });
@@ -3254,7 +3256,73 @@
       }
     }
 
-    const visaraCustomDocs = [];
+    let visaraCustomDocs = [];
+
+    function openVisaraKbDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("visara_kb_db", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("docs")) {
+            db.createObjectStore("docs", { keyPath: "source" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadCustomDocsFromDb() {
+      try {
+        const db = await openVisaraKbDb();
+        visaraCustomDocs = await new Promise((resolve) => {
+          const tx = db.transaction("docs", "readonly");
+          const req = tx.objectStore("docs").getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch {
+        visaraCustomDocs = [];
+      }
+    }
+
+    async function saveCustomDocToDb(docObj) {
+      try {
+        const db = await openVisaraKbDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("docs", "readwrite");
+          tx.objectStore("docs").put(docObj);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {}
+    }
+
+    async function deleteCustomDocFromDb(source) {
+      try {
+        const db = await openVisaraKbDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction("docs", "readwrite");
+          tx.objectStore("docs").delete(source);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch {}
+    }
+
+    async function clearCustomDocsDb() {
+      try {
+        const db = await openVisaraKbDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction("docs", "readwrite");
+          tx.objectStore("docs").clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch {}
+    }
+
+    const _customDocsReady = loadCustomDocsFromDb();
 
     async function indexFileInBrowser(file, pText, pFill) {
       const sourceName = file.name.replace(/\.[^/.]+$/, "").replace(/\s+/g, "_");
@@ -3287,9 +3355,11 @@
         }
       }
       if (pages.length > 0) {
+        const docObj = { source: sourceName, pages: pages.length, chunks: pages };
         const existingIdx = visaraCustomDocs.findIndex((d) => d.source === sourceName);
         if (existingIdx >= 0) visaraCustomDocs.splice(existingIdx, 1);
-        visaraCustomDocs.push({ source: sourceName, pages: pages.length, chunks: pages });
+        visaraCustomDocs.push(docObj);
+        await saveCustomDocToDb(docObj);
       }
     }
 
@@ -3318,11 +3388,13 @@
     }
 
     async function loadIndexedDocs() {
+      await _customDocsReady;
       const strip = document.getElementById("docs-strip");
+      const deletedSamples = new Set(JSON.parse(localStorage.getItem("visara_deleted_samples") || "[]"));
       try {
         const resp = await fetch(`${API_BASE}/api/v1/workspaces/documents`);
         const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
-        const serverDocs = data.documents || [];
+        const serverDocs = (data.documents || []).filter((d) => !deletedSamples.has(d.source));
         const customSummaries = visaraCustomDocs.map((d) => ({ source: d.source, pages: d.pages }));
         const merged = [...serverDocs, ...customSummaries];
         if (merged.length > 0) {
@@ -3348,23 +3420,21 @@
       const customIdx = visaraCustomDocs.findIndex((d) => d.source === source);
       if (customIdx >= 0) {
         visaraCustomDocs.splice(customIdx, 1);
+        await deleteCustomDocFromDb(source);
         await loadIndexedDocs();
         return;
       }
+      const deletedSamples = new Set(JSON.parse(localStorage.getItem("visara_deleted_samples") || "[]"));
+      deletedSamples.add(source);
+      localStorage.setItem("visara_deleted_samples", JSON.stringify([...deletedSamples]));
       try {
-        const resp = await fetch(`${API_BASE}/api/v1/workspaces/documents/${encodeURIComponent(source)}`, {
+        await fetch(`${API_BASE}/api/v1/workspaces/documents/${encodeURIComponent(source)}`, {
           method: "DELETE"
         });
-        if (resp.ok) {
-          await loadIndexedDocs();
-          if (typeof loadFilmstrip === "function") {
-            await loadFilmstrip();
-          }
-        } else {
-          alert(`Failed to delete document: HTTP ${resp.status}`);
-        }
-      } catch (e) {
-        alert(`Error deleting document: ${e.message}`);
+      } catch (e) {}
+      await loadIndexedDocs();
+      if (typeof loadFilmstrip === "function") {
+        await loadFilmstrip();
       }
     }
 
@@ -3401,14 +3471,17 @@
 
     async function clearDocs() {
       if (confirm("Delete all indexed documents and purge knowledge base?")) {
+        visaraCustomDocs = [];
+        await clearCustomDocsDb();
+        localStorage.setItem("visara_deleted_samples", JSON.stringify(["AeroSpace_Propulsion_Technical_Manual", "The_Clockwork_Owl_Story"]));
         try {
           await fetch(`${API_BASE}/api/v1/workspaces/clear`, { method: "DELETE" });
-          await loadIndexedDocs();
-          if (typeof loadFilmstrip === "function") {
-            await loadFilmstrip();
-          }
         } catch (e) {
           console.error(e);
+        }
+        await loadIndexedDocs();
+        if (typeof loadFilmstrip === "function") {
+          await loadFilmstrip();
         }
       }
     }

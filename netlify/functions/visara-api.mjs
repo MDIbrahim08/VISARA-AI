@@ -130,16 +130,17 @@ function parseRequestedPages(query) {
   return pages;
 }
 
-function retrievePages(query, topK = 3) {
+function retrievePages(query, topK = 3, excludedSources = []) {
   const qLower = query.toLowerCase();
   const tokens = (qLower.match(/[a-z0-9-]+/g) || []).filter((t) => t.length > 2);
   const requestedPages = parseRequestedPages(query);
+  const excludedSet = new Set(excludedSources || []);
 
   // Determine source bias if user mentions aerospace/manual or owl/story
   const wantsAero = /aerospace|propulsion|cryogenic|avionics|turbopump|manual|schematic|blueprint|circuit/.test(qLower);
   const wantsOwl = /owl|clockwork|story|lighthouse/.test(qLower);
 
-  let pool = PAGES_CATALOG.map((item) => {
+  let pool = PAGES_CATALOG.filter((item) => !excludedSet.has(item.source)).map((item) => {
     let score = 72.0;
     for (const kw of item.keywords) {
       if (qLower.includes(kw)) score += 14.0;
@@ -408,7 +409,8 @@ export default async (req) => {
     }
 
     const customChunks = Array.isArray(body.custom_chunks) && body.custom_chunks.length > 0 ? body.custom_chunks : null;
-    const chunks = customChunks || retrievePages(query, body.top_k || 3);
+    const excluded = Array.isArray(body.excluded_sources) ? body.excluded_sources : [];
+    const chunks = customChunks || retrievePages(query, body.top_k || 3, excluded);
     const retrievalMs = Date.now() - t0;
 
     if (!chunks.length) {
