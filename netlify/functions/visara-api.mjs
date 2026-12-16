@@ -181,6 +181,8 @@ async function fetchImageAsBase64DataUrl(imageUrl) {
 async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   const primaryKey = getEnv("OPENROUTER_API_KEY").trim();
   const gemmaKey = getEnv("OPENROUTER_API_KEY_GEMMA", primaryKey).trim();
+  const perplexityKey = getEnv("OPENROUTER_API_KEY_PERPLEXITY", primaryKey).trim();
+  const heygenKey = getEnv("OPENROUTER_API_KEY_HEYGEN", primaryKey).trim();
   const baseUrl = getEnv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").trim().replace(/\/$/, "");
 
   const citationsText = chunks
@@ -216,9 +218,10 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   for (const [m, k] of [
     ["nvidia/nemotron-3.5-super-vl:free", primaryKey],
     ["google/gemma-4-31b-it:free", gemmaKey],
-    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", primaryKey],
+    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", perplexityKey],
+    ["nvidia/nemotron-3.5-super-vl:free", heygenKey],
   ]) {
-    if (!attempts.some(([am]) => am === m)) attempts.push([m, k]);
+    if (k && !attempts.some(([am, ak]) => am === m && ak === k)) attempts.push([m, k]);
   }
 
   let lastErr = "No API key configured";
