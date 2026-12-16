@@ -179,9 +179,9 @@ async function fetchImageAsBase64DataUrl(imageUrl) {
 }
 
 async function callOpenRouterVision(query, chunks, requestedModel, mode) {
-  const primaryKey = getEnv("OPENROUTER_API_KEY");
-  const gemmaKey = getEnv("OPENROUTER_API_KEY_GEMMA", primaryKey);
-  const baseUrl = getEnv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").replace(/\/$/, "");
+  const primaryKey = getEnv("OPENROUTER_API_KEY").trim();
+  const gemmaKey = getEnv("OPENROUTER_API_KEY_GEMMA", primaryKey).trim();
+  const baseUrl = getEnv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").trim().replace(/\/$/, "");
 
   const citationsText = chunks
     .map((c) => `- Page ${c.page} of ${c.total_pages} in '${c.source}' (Match: ${c.score}%)`)
@@ -255,7 +255,8 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
       if (text) return { text, modelUsed: modelId };
       lastErr = `Empty response from ${modelId}`;
     } catch (e) {
-      lastErr = e.message;
+      const cause = e.cause ? (e.cause.message || e.cause.code || String(e.cause)) : "";
+      lastErr = cause ? `${e.message} (${cause})` : e.message;
     }
   }
   throw new Error(lastErr);
