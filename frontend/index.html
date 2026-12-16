@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -2434,12 +2435,18 @@
         formData.append("file", file);
         try {
           const resp = await fetch(`${API_BASE}/api/v1/documents/upload`, { method: "POST", body: formData });
-          const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
-          if (data.job_id) {
-            await pollJob(data.job_id, file.name, pText, pFill);
+          if (resp.status === 404) {
+            await indexFileInBrowser(file, pText, pFill);
+          } else {
+            const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
+            if (data.job_id) {
+              await pollJob(data.job_id, file.name, pText, pFill);
+            } else {
+              await indexFileInBrowser(file, pText, pFill);
+            }
           }
         } catch (err) {
-          pText.textContent = `Upload failed for ${file.name}`;
+          await indexFileInBrowser(file, pText, pFill);
         }
       }
 
@@ -2736,6 +2743,7 @@
       const timeoutTimer = setTimeout(() => abortCtrl.abort(), 48000);
 
       try {
+        const customChunks = getMatchingCustomChunks(query);
         const resp = await fetch(`${API_BASE}/api/v1/chat/completions`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2748,7 +2756,8 @@
             session_id: sessionId,
             user_id: "Md Ibrahim",
             model: selectedModelId,
-            mode: responseModes[modeIdx]
+            mode: responseModes[modeIdx],
+            ...(customChunks.length ? { custom_chunks: customChunks } : {})
           })
         });
         clearTimeout(timeoutTimer);
@@ -3245,25 +3254,103 @@
       }
     }
 
+    const visaraCustomDocs = [];
+
+    async function indexFileInBrowser(file, pText, pFill) {
+      const sourceName = file.name.replace(/\.[^/.]+$/, "").replace(/\s+/g, "_");
+      const pages = [];
+      if (file.type.startsWith("image/")) {
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+        pages.push({ source: sourceName, page: 1, total_pages: 1, data_url: dataUrl, image_url: dataUrl, text: file.name, score: 99.0 });
+      } else if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const maxPages = Math.min(pdf.numPages, 12);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const vp = page.getViewport({ scale: 1.2 });
+          const canvas = document.createElement("canvas");
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          const txtContent = await page.getTextContent().catch(() => ({ items: [] }));
+          const text = (txtContent.items || []).map((it) => it.str).join(" ");
+          pages.push({ source: sourceName, page: p, total_pages: maxPages, data_url: dataUrl, image_url: dataUrl, text, score: 99.0 });
+          if (pFill) pFill.style.width = `${Math.round((p / maxPages) * 100)}%`;
+          if (pText) pText.textContent = `Indexed ${sourceName}: ${p}/${maxPages} pages`;
+        }
+      }
+      if (pages.length > 0) {
+        const existingIdx = visaraCustomDocs.findIndex((d) => d.source === sourceName);
+        if (existingIdx >= 0) visaraCustomDocs.splice(existingIdx, 1);
+        visaraCustomDocs.push({ source: sourceName, pages: pages.length, chunks: pages });
+      }
+    }
+
+    function getMatchingCustomChunks(query) {
+      if (visaraCustomDocs.length === 0) return [];
+      const q = query.toLowerCase();
+      const requestedPages = new Set();
+      for (const m of q.matchAll(/\b(?:pages?|pgs?|p\.?)\s*#?\s*(\d+)\b/g)) requestedPages.add(parseInt(m[1], 10));
+      const latestDoc = visaraCustomDocs[visaraCustomDocs.length - 1];
+      let pool = visaraCustomDocs.flatMap((d) => d.chunks);
+      // If user asks general "this pdf" / "summarize", prioritize the newly uploaded PDF
+      const asksNewDoc = /this\s+pdf|uploaded|summarize|exam|notes/.test(q);
+      if (asksNewDoc && latestDoc) pool = latestDoc.chunks;
+      if (requestedPages.size > 0) {
+        const matched = pool.filter((c) => requestedPages.has(c.page));
+        if (matched.length > 0) return matched.slice(0, 2);
+      }
+      const tokens = (q.match(/[a-z0-9]+/g) || []).filter((t) => t.length > 2);
+      const scored = pool.map((c) => {
+        let sc = 80;
+        const txt = (c.text || "").toLowerCase();
+        for (const t of tokens) if (txt.includes(t)) sc += 10;
+        return { ...c, score: Math.min(99.9, sc) };
+      }).sort((a, b) => b.score - a.score);
+      return scored.slice(0, 2);
+    }
+
     async function loadIndexedDocs() {
       const strip = document.getElementById("docs-strip");
       try {
         const resp = await fetch(`${API_BASE}/api/v1/workspaces/documents`);
         const data = await resp.json().catch(() => ({ detail: `Server returned HTTP ${resp.status}` }));
-        if (data.documents && data.documents.length > 0) {
-          strip.innerHTML = data.documents.map((d) =>
+        const serverDocs = data.documents || [];
+        const customSummaries = visaraCustomDocs.map((d) => ({ source: d.source, pages: d.pages }));
+        const merged = [...serverDocs, ...customSummaries];
+        if (merged.length > 0) {
+          strip.innerHTML = merged.map((d) =>
             `<span class="doc-chip"><span class="dot"></span> ${d.source} (${d.pages}p) <button type="button" class="doc-chip-del" onclick="deleteSingleDoc('${d.source}')" title="Delete ${d.source}">✕</button></span>`
           ).join("");
         } else {
           strip.innerHTML = `<span class="doc-chip">No documents indexed — click <strong>+</strong> to upload a PDF or diagram</span>`;
         }
       } catch (err) {
-        strip.innerHTML = `<span class="doc-chip">Backend offline</span>`;
+        if (visaraCustomDocs.length > 0) {
+          strip.innerHTML = visaraCustomDocs.map((d) =>
+            `<span class="doc-chip"><span class="dot"></span> ${d.source} (${d.pages}p) <button type="button" class="doc-chip-del" onclick="deleteSingleDoc('${d.source}')" title="Delete ${d.source}">✕</button></span>`
+          ).join("");
+        } else {
+          strip.innerHTML = `<span class="doc-chip">Backend offline</span>`;
+        }
       }
     }
 
     async function deleteSingleDoc(source) {
       if (!confirm(`Delete "${source}" from the knowledge base?`)) return;
+      const customIdx = visaraCustomDocs.findIndex((d) => d.source === source);
+      if (customIdx >= 0) {
+        visaraCustomDocs.splice(customIdx, 1);
+        await loadIndexedDocs();
+        return;
+      }
       try {
         const resp = await fetch(`${API_BASE}/api/v1/workspaces/documents/${encodeURIComponent(source)}`, {
           method: "DELETE"

@@ -170,19 +170,30 @@ function retrievePages(query, topK = 3) {
 }
 
 async function loadChunkBase64DataUrl(chunk) {
-  const candidates = [
-    path.join(process.cwd(), "frontend", "assets", "pages", chunk.local_file),
-    path.join("/var/task", "frontend", "assets", "pages", chunk.local_file),
-  ];
-  for (const p of candidates) {
-    try {
-      if (fs.existsSync(p)) {
-        const b64 = fs.readFileSync(p).toString("base64");
-        return `data:image/jpeg;base64,${b64}`;
-      }
-    } catch {}
+  if (chunk.data_url && chunk.data_url.startsWith("data:image/")) {
+    return chunk.data_url;
   }
-  const resp = await fetch(`https://visara-ai.netlify.app${chunk.image_url}`, { signal: AbortSignal.timeout(7000) });
+  if (chunk.image_url && chunk.image_url.startsWith("data:image/")) {
+    return chunk.image_url;
+  }
+  if (chunk.local_file) {
+    const candidates = [
+      path.join(process.cwd(), "frontend", "assets", "pages", chunk.local_file),
+      path.join("/var/task", "frontend", "assets", "pages", chunk.local_file),
+    ];
+    for (const p of candidates) {
+      try {
+        if (fs.existsSync(p)) {
+          const b64 = fs.readFileSync(p).toString("base64");
+          return `data:image/jpeg;base64,${b64}`;
+        }
+      } catch {}
+    }
+  }
+  const url = chunk.image_url.startsWith("http")
+    ? chunk.image_url
+    : `https://visara-ai.netlify.app${chunk.image_url}`;
+  const resp = await fetch(url, { signal: AbortSignal.timeout(7000) });
   if (!resp.ok) throw new Error(`Image fetch failed (${resp.status})`);
   const arrBuf = await resp.arrayBuffer();
   return `data:image/jpeg;base64,${Buffer.from(arrBuf).toString("base64")}`;
@@ -223,16 +234,20 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
 
   const attempts = [];
   if (requestedModel === "perplexity-vision") {
+    attempts.push(["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", perplexityKey]);
     attempts.push(["nvidia/nemotron-3.5-super-vl:free", perplexityKey]);
   } else if (requestedModel === "heygen-vision") {
+    attempts.push(["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", heygenKey]);
     attempts.push(["google/gemma-4-31b-it:free", heygenKey]);
   } else if (requestedModel) {
-    attempts.push([requestedModel, requestedModel.toLowerCase().includes("gemma") ? gemmaKey : primaryKey]);
+    const k = requestedModel.toLowerCase().includes("gemma") ? gemmaKey : primaryKey;
+    attempts.push([requestedModel, k]);
   }
   for (const [m, k] of [
+    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", primaryKey],
+    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", perplexityKey],
+    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", heygenKey],
     ["nvidia/nemotron-3.5-super-vl:free", primaryKey],
-    ["nvidia/nemotron-3.5-super-vl:free", perplexityKey],
-    ["nvidia/nemotron-3.5-super-vl:free", heygenKey],
     ["google/gemma-4-31b-it:free", gemmaKey],
   ]) {
     if (k && !attempts.some(([am, ak]) => am === m && ak === k)) attempts.push([m, k]);
@@ -370,18 +385,19 @@ export default async (req) => {
     if (!query) return jsonResp({ detail: "Query cannot be empty." }, 400);
 
     const t0 = Date.now();
-    const chunks = retrievePages(query, body.top_k || 3);
+    const customChunks = Array.isArray(body.custom_chunks) && body.custom_chunks.length > 0 ? body.custom_chunks : null;
+    const chunks = customChunks || retrievePages(query, body.top_k || 3);
     const retrievalMs = Date.now() - t0;
 
     if (!chunks.length) {
       return jsonResp({
         answer:
-          "The requested page was not found in the indexed documents (each sample manual has 3 pages). Please ask about pages 1–3 or a diagram topic.",
+          "The requested page was not found in the indexed documents (each sample manual has 3 pages). Please ask about pages 1–3 or upload a PDF using +.",
         citations: [],
         retrieval_ms: retrievalMs,
         generation_ms: 0,
         total_ms: retrievalMs,
-        model_used: body.model || "nvidia/nemotron-3.5-super-vl:free",
+        model_used: body.model || "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
       });
     }
 
@@ -394,8 +410,8 @@ export default async (req) => {
         citations: chunks.map((c) => ({
           source: c.source,
           page: c.page,
-          score: c.score,
-          image_url: c.image_url,
+          score: c.score || 99.0,
+          image_url: c.image_url || c.data_url,
         })),
         retrieval_ms: retrievalMs,
         generation_ms: genMs,
@@ -405,6 +421,14 @@ export default async (req) => {
     } catch (e) {
       return jsonResp({ detail: `Vision generation error: ${e.message}` }, 502);
     }
+  }
+
+  // 6. Document delete endpoints (client manages custom docs; sample docs acknowledged cleanly)
+  if (path.startsWith("/api/v1/workspaces/documents/") && method === "DELETE") {
+    return jsonResp({ status: "success", deleted: true });
+  }
+  if (path === "/api/v1/workspaces/clear" && method === "DELETE") {
+    return jsonResp({ message: "Workspace cleared" });
   }
 
   return jsonResp({ detail: `Route ${method} ${path} not available in cloud serverless mode.` }, 404);
