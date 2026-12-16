@@ -167,11 +167,15 @@ function retrievePages(query, topK = 3) {
 }
 
 async function fetchImageAsBase64DataUrl(imageUrl) {
-  const resp = await fetch(imageUrl);
-  if (!resp.ok) throw new Error(`Image fetch failed (${resp.status})`);
-  const arrBuf = await resp.arrayBuffer();
-  const b64 = Buffer.from(arrBuf).toString("base64");
-  return `data:image/jpeg;base64,${b64}`;
+  try {
+    const resp = await fetch(imageUrl, { signal: AbortSignal.timeout(4000) });
+    if (!resp.ok) return imageUrl;
+    const arrBuf = await resp.arrayBuffer();
+    const b64 = Buffer.from(arrBuf).toString("base64");
+    return `data:image/jpeg;base64,${b64}`;
+  } catch {
+    return imageUrl;
+  }
 }
 
 async function callOpenRouterVision(query, chunks, requestedModel, mode) {
@@ -225,6 +229,7 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
     try {
       const resp = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
+        signal: AbortSignal.timeout(8000),
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
