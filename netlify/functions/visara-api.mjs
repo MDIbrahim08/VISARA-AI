@@ -218,8 +218,6 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   for (const [m, k] of [
     ["nvidia/nemotron-3.5-super-vl:free", primaryKey],
     ["google/gemma-4-31b-it:free", gemmaKey],
-    ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", perplexityKey],
-    ["nvidia/nemotron-3.5-super-vl:free", heygenKey],
   ]) {
     if (k && !attempts.some(([am, ak]) => am === m && ak === k)) attempts.push([m, k]);
   }
