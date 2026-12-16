@@ -4,6 +4,7 @@
 
 [functions]
   node_bundler = "esbuild"
+  included_files = ["frontend/assets/pages/*.jpg"]
 
 [[redirects]]
   from = "/health"

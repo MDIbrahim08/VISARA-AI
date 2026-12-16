@@ -1,11 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
+
 const PAGES_CATALOG = [
   {
     source: "AeroSpace_Propulsion_Technical_Manual",
     page: 1,
     total_pages: 3,
     tag: "Schematic",
-    image_url:
-      "https://jktidzaxgfndwatkiqtf.supabase.co/storage/v1/object/public/visara-documents/AeroSpace_Propulsion_Technical_Manual_page_0001.jpg",
+    local_file: "AeroSpace_Propulsion_Technical_Manual_page_0001.jpg",
+    image_url: "/assets/pages/AeroSpace_Propulsion_Technical_Manual_page_0001.jpg",
     keywords: [
       "aerospace", "propulsion", "manual", "figure 1", "cryogenic", "cooling",
       "loop", "combustion", "chamber", "regenerative", "methane", "turbopump",
@@ -17,8 +20,8 @@ const PAGES_CATALOG = [
     page: 2,
     total_pages: 3,
     tag: "Schematic",
-    image_url:
-      "https://jktidzaxgfndwatkiqtf.supabase.co/storage/v1/object/public/visara-documents/AeroSpace_Propulsion_Technical_Manual_page_0002.jpg",
+    local_file: "AeroSpace_Propulsion_Technical_Manual_page_0002.jpg",
+    image_url: "/assets/pages/AeroSpace_Propulsion_Technical_Manual_page_0002.jpg",
     keywords: [
       "aerospace", "propulsion", "manual", "figure 2", "avionics", "power",
       "distribution", "sensor", "interfacing", "telemetry", "circuit", "mcu",
@@ -30,8 +33,8 @@ const PAGES_CATALOG = [
     page: 3,
     total_pages: 3,
     tag: "Blueprint",
-    image_url:
-      "https://jktidzaxgfndwatkiqtf.supabase.co/storage/v1/object/public/visara-documents/AeroSpace_Propulsion_Technical_Manual_page_0003.jpg",
+    local_file: "AeroSpace_Propulsion_Technical_Manual_page_0003.jpg",
+    image_url: "/assets/pages/AeroSpace_Propulsion_Technical_Manual_page_0003.jpg",
     keywords: [
       "aerospace", "propulsion", "manual", "figure 3", "turbopump", "dynamic",
       "operating", "envelope", "pressure", "flow", "rate", "cavitation",
@@ -43,8 +46,8 @@ const PAGES_CATALOG = [
     page: 1,
     total_pages: 3,
     tag: "Story Art",
-    image_url:
-      "https://jktidzaxgfndwatkiqtf.supabase.co/storage/v1/object/public/visara-documents/The_Clockwork_Owl_Story_page_0001.jpg",
+    local_file: "The_Clockwork_Owl_Story_page_0001.jpg",
+    image_url: "/assets/pages/The_Clockwork_Owl_Story_page_0001.jpg",
     keywords: [
       "clockwork", "owl", "story", "storybook", "amber", "eyes", "brass",
       "gears", "branch", "oak", "forest", "illustration", "art"
@@ -55,8 +58,8 @@ const PAGES_CATALOG = [
     page: 2,
     total_pages: 3,
     tag: "Story Art",
-    image_url:
-      "https://jktidzaxgfndwatkiqtf.supabase.co/storage/v1/object/public/visara-documents/The_Clockwork_Owl_Story_page_0002.jpg",
+    local_file: "The_Clockwork_Owl_Story_page_0002.jpg",
+    image_url: "/assets/pages/The_Clockwork_Owl_Story_page_0002.jpg",
     keywords: [
       "clockwork", "owl", "story", "lighthouse", "ocean", "waves", "storm",
       "coast", "cliff", "illustration", "art"
@@ -67,8 +70,8 @@ const PAGES_CATALOG = [
     page: 3,
     total_pages: 3,
     tag: "Table",
-    image_url:
-      "https://jktidzaxgfndwatkiqtf.supabase.co/storage/v1/object/public/visara-documents/The_Clockwork_Owl_Story_page_0003.jpg",
+    local_file: "The_Clockwork_Owl_Story_page_0003.jpg",
+    image_url: "/assets/pages/The_Clockwork_Owl_Story_page_0003.jpg",
     keywords: [
       "clockwork", "owl", "story", "workshop", "table", "gears", "ending",
       "illustration", "art"
@@ -166,12 +169,23 @@ function retrievePages(query, topK = 3) {
   return pool.slice(0, topK);
 }
 
-async function fetchImageAsBase64DataUrl(imageUrl) {
-  const resp = await fetch(imageUrl, { signal: AbortSignal.timeout(7000) });
+async function loadChunkBase64DataUrl(chunk) {
+  const candidates = [
+    path.join(process.cwd(), "frontend", "assets", "pages", chunk.local_file),
+    path.join("/var/task", "frontend", "assets", "pages", chunk.local_file),
+  ];
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) {
+        const b64 = fs.readFileSync(p).toString("base64");
+        return `data:image/jpeg;base64,${b64}`;
+      }
+    } catch {}
+  }
+  const resp = await fetch(`https://visara-ai.netlify.app${chunk.image_url}`, { signal: AbortSignal.timeout(7000) });
   if (!resp.ok) throw new Error(`Image fetch failed (${resp.status})`);
   const arrBuf = await resp.arrayBuffer();
-  const b64 = Buffer.from(arrBuf).toString("base64");
-  return `data:image/jpeg;base64,${b64}`;
+  return `data:image/jpeg;base64,${Buffer.from(arrBuf).toString("base64")}`;
 }
 
 async function callOpenRouterVision(query, chunks, requestedModel, mode) {
@@ -189,7 +203,7 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
     "You are Visara, an expert multimodal AI assistant specialized in analyzing visual documents, engineering diagrams, scientific charts, and technical schematics. Always base answers strictly on the provided visual evidence, cite the exact page numbers, and never invent unseen details.";
 
   const dataUrls = await Promise.all(
-    chunks.slice(0, 2).map((c) => fetchImageAsBase64DataUrl(c.image_url))
+    chunks.slice(0, 2).map((c) => loadChunkBase64DataUrl(c))
   );
 
   const userContent = [
@@ -217,9 +231,9 @@ async function callOpenRouterVision(query, chunks, requestedModel, mode) {
   }
   for (const [m, k] of [
     ["nvidia/nemotron-3.5-super-vl:free", primaryKey],
-    ["google/gemma-4-31b-it:free", gemmaKey],
     ["nvidia/nemotron-3.5-super-vl:free", perplexityKey],
-    ["google/gemma-4-31b-it:free", heygenKey],
+    ["nvidia/nemotron-3.5-super-vl:free", heygenKey],
+    ["google/gemma-4-31b-it:free", gemmaKey],
   ]) {
     if (k && !attempts.some(([am, ak]) => am === m && ak === k)) attempts.push([m, k]);
   }
